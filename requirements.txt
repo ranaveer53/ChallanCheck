@@ -1,0 +1,4 @@
+# Phase 2 dependencies (checked against PyPI for Python 3.10.0 compatibility)
+pydantic==2.14.4
+# Pinned to 8.4.2 because pytest 9.2.0 hits a Python 3.10.0 slotted-dataclass bug (NodeId._str_cache)
+pytest==8.4.2

@@ -1,0 +1,1 @@
+"""ChallanCheck application package."""

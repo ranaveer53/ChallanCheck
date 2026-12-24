@@ -60,3 +60,39 @@ A simple running journal so I can explain every decision in an interview.
 3. **Why did you set two metrics instead of one?**
    *Answer:* Time per challan alone could be gamed by rubber-stamping deliveries or skipping checks. Pairing **reconciliation minutes per challan** (primary speed metric) with **discrepancy detection recall** (safety metric) ensures speed never comes at the cost of missing a short or damaged delivery.
 
+---
+
+## Phase 2 — Pydantic Schemas & Deterministic Reconciler (No LLM)
+
+### What we built
+- Strict **Pydantic v2** data models in `app/schemas/models.py` (`POLine`, `PurchaseOrder`, `ExtractedChallanLine`, `ExtractedChallan`, `LineMatch`, `ChallanFingerprint`, `LineDiff`, `ReconciliationResult`, and `ReconciliationFlag`). All models use `extra="forbid"` to reject unexpected keys and `Decimal` for quantities.
+- Unit tests written **first** (TDD red → green) in `tests/test_reconciler.py` covering 16 cases (`16 passed in 0.25s`).
+- Pure-Python deterministic reconciler in `app/services/reconciler.py` with **zero LLM calls**:
+  - `normalize_unit` + `convert_quantity` (explicit PO conversion map + safe fixed constants only — packaging units like `box`/`bag` are never guessed).
+  - `has_size_or_grade_mismatch` (catches `M10x40` vs `M10x50` and `SS304` vs `SS316` even if an LLM reports `0.99` confidence).
+  - `is_duplicate_challan` (checks file hash OR normalized `vendor + challan_no`).
+  - `detect_damage_remark` (flags damage/leak/breakage notes alongside qty flags — e.g. `SHORT_QTY` + `DAMAGED` together).
+  - Rejects non-existent `po_line_id` values returned by the matcher (`INVALID_PO_LINE_ID`).
+  - Handles partial shipments using cumulative `already_received_qty`, missing/unknown POs (`needs_po_selection=True`), low confidence (`< 0.85`), and unreadable `null` fields.
+- Real debugging catch: `pytest 9.2.0` fails on **Python 3.10.0** due to a slotted-dataclass bug (`AttributeError: 'NodeId' object has no attribute '_str_cache'`). Pinned `pytest==8.4.2` in `requirements.txt` after verifying Python 3.10 compatibility.
+- Created the Python virtual environment outside OneDrive (`C:\Users\Ranaveer Gangarapu\.venvs\challancheck`) so cloud syncing does not lock `site-packages`.
+
+### Why we did it this way
+- **Build & test the deterministic core before any LLM:** Proves the math, safety flags, duplicate checks, and partial-shipment rules work 100% reliably and cheaply in 0.25 seconds before paying for a single API call.
+- **`Decimal` instead of `float`:** Binary floating-point math produces errors like `0.1 + 0.2 = 0.30000000000000004`, which can trigger false `EXCESS_QTY` or `SHORT_QTY` alerts in receiving reconciliations.
+- **Defense in depth (do not trust LLM confidence alone):** Even when the matcher returns `0.99` confidence, our Python code still checks `size_grade_mismatch`, valid `po_line_id`, unit conversion safety, and `null` fields.
+
+### Alternatives considered
+1. **Asking the LLM to compute shortages and unit conversions directly:** Unreliable — LLMs make subtle arithmetic mistakes and happily invent missing box sizes (e.g., assuming `25 pcs/box`). Keeping math in plain Python makes it auditable and testable.
+2. **Allowing LLM `pack_size_hint` to auto-convert `"4 boxes"`:** Rejected because an unverified hint extracted from a blurry box label could still hide a short shipment. Only explicit PO data or universally fixed constants (`dozen`, `g/kg`, `ml/l`, `mm/cm/m`) auto-convert.
+3. **Plain Python dicts instead of Pydantic models:** Faster to type initially, but typos and wrong types fail silently later. `ConfigDict(extra="forbid")` catches schema drift immediately.
+
+### 3 likely interview questions (with answers)
+1. **Why do you use `Decimal` instead of `float` for inventory and quantity checks?**
+   *Answer:* Floating-point numbers cannot represent decimals like `0.1` and `0.2` exactly in binary, so `0.1 + 0.2 == 0.3` evaluates to `False`. In a GRN reconciler, that would trigger false shortage or excess flags. `Decimal` performs exact base-10 arithmetic so totals match reliably.
+2. **If your semantic matcher already has a confidence score, why did you still write regex checks for sizes and grades like `M10x40` and `SS304`?**
+   *Answer:* Because LLMs can be confidently wrong on tiny character differences like `M10x40` vs `M10x50` or `SS304` vs `SS316`. In our simulated discovery, a single wrong bolt grade caused machining rework and client delay. Deterministic checks act as a safety net independent of model confidence.
+3. **How does your reconciler handle partial shipments without causing false shortage alarms on Lot 2?**
+   *Answer:* Each `POLine` carries `already_received_qty` summed from previously approved challans. Before comparing Lot 2, the reconciler computes `remaining_before_qty = ordered_qty - already_received_qty`. If Lot 1 brought `60` of `100`, Lot 2 bringing `40` produces `delta_qty = 0` and flags as `MATCH`.
+
+
