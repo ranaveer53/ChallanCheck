@@ -1,80 +1,107 @@
 # Discovery Notes — ChallanCheck (GRN vs. PO Reconciler)
 
-> **Status:** IN PROGRESS — Template & question guide ready.
-> **Engagement type:** `[TBD: REAL proxy user | SIMULATED role-play]`
-> *(Never invent user answers, quotes, or timings. Keep all real names, phone numbers, and business identifiers anonymised.)*
+> **Status:** COMPLETE (Phase 1)
+> **Engagement type:** **SIMULATED** role-play customer engagement *(not a real paying customer — clearly disclosed for resume and interview honesty).*
+> **Fictional persona:** "Ramesh" (Storekeeper & Dispatch Clerk) at **Deccan Precision Works** (fictional small CNC & sheet-metal fabrication unit, ~35 workers, ~15 local suppliers).
+> **Data honesty note:** All workflow details, rupee costs, volumes, and timings below come from the **simulated** role-play sessions conducted on 2026-12-24. They are **not** measured real-user production metrics. Real before/after timing will be measured during Phase 8 user testing (or explicitly labelled simulated if a mentor tests it).
 
 ---
 
 ## 1. Agreed Problem Statement & Metrics
 
-### Problem Statement *(confirm with user before coding)*
-When goods arrive at the warehouse/factory gate, the storekeeper or purchase clerk receives a paper/photo Delivery Challan (DC) and manually checks it line-by-line against the Purchase Order (PO) before payment is approved. Messy scans, handwritten remarks, mismatched item names, and unit differences make this slow and error-prone. Missing a short/damaged delivery leads to paying for goods never received; sending a wrong dispute email damages vendor trust.
+### Problem Statement
+At a small manufacturing/fabrication unit, the storekeeper receives **paper Delivery Challans (DCs)** with incoming material (photographed on WhatsApp or emailed as scanned PDFs) and manually checks each line against open Purchase Orders (POs) in Google Sheets before logging the GRN. Messy scans, handwritten damage remarks, mismatched item names/grades, unit differences (`boxes` vs `pcs`), partial shipments, and duplicate arrivals make this slow and error-prone. Missing a short delivery or wrong grade leads to paying for goods never received or halting production; emailing a vendor wrongly damages supplier trust.
 
 ### Single User Role
 - Storekeeper / Purchase clerk
 
-### Success Metrics *(to confirm and measure with user)*
-- **Primary success metric:** Reconciliation minutes per challan (manual baseline vs. ChallanCheck).
-- **Safety metric:** Discrepancy detection recall (target: never miss a short or damaged delivery).
+### Agreed Metrics
+- **Primary workflow metric:** Reconciliation minutes per challan *(target set in simulated discovery: reduce normal messy checks from ~11 min simulated baseline to under 2–3 min)*.
+- **Safety metric (highest priority per user):** Discrepancy detection recall — **never miss** a short delivery, damage remark, unordered item, unknown pack size, or size/grade mismatch.
+- **False-alarm tolerance:** At most ~1–2 cautious flags per 10 challans; flagging half of clean challans would cause alert fatigue and blind approvals.
 
 ---
 
-## 2. 30-Minute Discovery Question Sheet (Session 1 — Ask to *show, not tell*)
+## 2. Current Workflow (Step-by-Step)
 
-Ask the user to walk you through **one real challan check** while you watch and time it, then ask:
+1. **Gate entry (Security guard):** Logs truck entry in a physical register, glances at the paper DC, calls the storekeeper.
+2. **Unloading & quick check (Storekeeper + helper):** Counts outer boxes under time pressure. Scribbles handwritten damage remarks (e.g., `"2L leaked"`) and gets driver initials. *Common shortcut:* signs trusted vendors' copies first so the tempo can leave, planning to verify against the PO later.
+3. **Digital capture:** Snaps a tilted phone photo (often poor shed lighting) and drops it in an internal WhatsApp group — or receives a scanned PDF in the store Gmail inbox.
+4. **Manual PO lookup & check (Office PC):** Later after lunch, opens the shared **`PO Tracker`** Google Sheet alongside the DC photo/PDF. Visually compares item names, sizes, grades, and quantities.
+5. **Logging & escalation:** Types accepted quantities into **`GRN Log`** and notes issues in **`Exceptions`**. Messages/emails the purchase manager to dispute shortages — *shortcut:* if delayed past evening, disputes slip until Friday or month-end invoicing.
+6. **Payment clearance (Purchase Manager + Accounts):** Accounts matches supplier GST invoices in Tally against `GRN Log` only. Missed shortages or wrong grades result in full payment clearing unchallenged.
 
-1. **Step-by-step walkthrough:** Walk me through the last time a truck unloaded goods and you checked the Delivery Challan against the PO, step by step.
-2. **Frequency & time:** How many challans arrive per day/week, and how long does checking one challan take from receipt to logging?
-3. **Data sources & destination:** Where does the PO live, how does the challan arrive (paper, WhatsApp photo, email PDF), and where do you write the final GRN record?
-4. **Common errors & cost:** What goes wrong most often (short qty, damage, wrong item name, `boxes` vs `pcs`, missing PO number, duplicate challan)? What does one mistake cost you?
-5. **Current tools:** Which tools do you already use daily (Google Sheets, Excel, Tally, Gmail, WhatsApp)?
-6. **Other stakeholders:** Who else touches this workflow (security guard, storekeeper, purchase manager, accounts)?
-7. **One-month outcome:** If this were solved next month, what would be different in your day?
-8. **Hard safety rule ("must never happen"):** What action must a tool *never* take without your approval (wrong GRN cleared, wrong vendor email sent, duplicate count, leaked price/vendor data)?
-9. **Sample data:** Can you share 20–50 past POs and challans with names/phone numbers/bank details hidden (or let us inspect formats to create realistic synthetic copies)?
-10. **Next check-in:** When can we meet again for Session 2 (confirming edge cases & metrics) and later to try a first version?
+**People touching the workflow:** Security guard → Storekeeper → Purchase Manager → Accounts Clerk.
 
-### Session 1 Baseline Timing Sheet *(record actual stopwatch times)*
-| Sample # | Challan Type (clean / handwritten / multi-item) | Manual Start → End | Minutes | Issues Found |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | `[fill in]` | `[HH:MM -> HH:MM]` | `[TBD]` | `[fill in]` |
-| 2 | `[fill in]` | `[HH:MM -> HH:MM]` | `[TBD]` | `[fill in]` |
-| 3 | `[fill in]` | `[HH:MM -> HH:MM]` | `[TBD]` | `[fill in]` |
-| **Average** | — | — | **`[TBD]`** | — |
+**Tools used today:** Physical gate register & monthly box file, WhatsApp (photos), Gmail (supplier PDFs), Google Sheets (`PO Tracker`, `GRN Log`, `Exceptions`), Tally (accounts only, end-of-week/month).
 
 ---
 
 ## 3. Session Notes
 
-### Session 1 — `[Date | Real or Simulated | Anonymised Role]`
-- **Workflow steps observed:** `[TBD]`
-- **Tools used:** `[TBD]`
-- **Top pain points:** `[TBD]`
-- **Most dangerous mistake ("must never happen"):** `[TBD]`
-- **Baseline time measured:** `[TBD]`
-- **Open questions for Session 2:** `[TBD]`
+### Session 1 — 2026-12-24 | SIMULATED | Storekeeper ("Ramesh", fictional)
+- **Daily volume (simulated scenario):** 8–12 challans on a normal day; 18–22 on busy days (Mon/Fri/month-end).
+- **Simulated baseline time per challan (desk check + logging + note):**
+  | Challan Type | Simulated Range | Notes |
+  | :--- | :---: | :--- |
+  | Clean, short (2–3 printed lines, clear PO ref) | 4–5 min | Straightforward lookup and typing |
+  | Typical messy (5 lines, tilted photo, handwritten note, naming diff) | ~11 min | Squinting at photo, checking pack size, drafting note |
+  | Hard messy (10–15 lines, smudged print, no PO ref, partial lot) | 15–20 min | Often deferred to "check later" pile |
+  - *Daily total (simulated):* ~1–1.5 hrs (normal day), ~2.5–3 hrs (busy day).
+- **Painful failure examples shared (simulated):**
+  1. **Assumed pack size + short delivery:** Ordered `100 pcs`, DC listed `4 boxes`. Assumed `25 pcs/box`, but vendor had switched to `20 pcs/box` (only 80 received). Caught 14 days later when assembly ran short → vendor refused credit → ~₹4,800 simulated direct loss + half-day downtime.
+  2. **Wrong bolt size/grade:** Ordered `SS304 Hex Bolt M10×40`; DC read `Hex Bolt M10×50 SS316` (or omitted grade). Visually glanced past `"M10"` and `"SS"` → caught only on the shop floor during machining → rework and client delay.
+- **Hard safety rules ("must never happen"):**
+  1. **Never auto-send emails to suppliers** — always save a **Gmail Draft** only.
+  2. **Never write to `GRN Log` without explicit human Approve click.**
+  3. **Never guess quantities, box sizes, or unreadable handwriting** — leave `null` / flag for review.
+  4. **Never count the same DC twice** — warn/block duplicates.
+  5. **Never expose vendor phone numbers, bank details, or GST/payment info** in logs or public screens.
 
-### Session 2 — `[Date | Real or Simulated | Anonymised Role]`
-- **Edge cases clarified (partial shipments, unit conversions, duplicates, missing PO ref, handwritten damage notes):** `[TBD]`
-- **Agreed primary metric & target:** `[TBD]`
-- **Agreed Google Sheets tabs & Gmail draft wording:** `[TBD]`
-- **Sample data / hand-written photo plan agreed:** `[TBD]`
-- **User confirmation to try V1 later:** `[TBD]`
+### Session 2 — 2026-12-24 | SIMULATED | Storekeeper ("Ramesh", fictional)
+- **Partial shipments (2–3 times/week):**
+  - Tracked by summing approved quantities in `GRN Log` against `Ordered Qty` in `PO Tracker`.
+  - Lot 1 (`60` of `100`) is billed and cleared only for `60` approved pcs; PO stays `OPEN / PARTIAL` until Lot 2 (`40`) arrives.
+  - Comparing Lot 2 (`40`) directly against original PO (`100`) without cumulative approved qty creates a false shortage alarm.
+- **Missing or wrong PO numbers (2–3 times/week):**
+  - Filter `PO Tracker` for open/partial POs under that vendor name (usually 1–3 open POs), match items/dates.
+  - Typos or closed old PO numbers must **pause and ask the human to pick the PO** — never guess silently.
+- **Deliveries without any PO (1–2 times/month):**
+  - Urgent verbal/phone orders, free replacements for earlier damaged goods, or trial/sample items. Must hold for purchase manager confirmation / `Exceptions` logging, never auto-clear for payment.
+- **Duplicate challans (happened twice last quarter in simulated scenario):**
+  - Caused by Email + WhatsApp double-arrival or accidental re-submit during slow internet.
+  - Must deduplicate using **`vendor + challan_no` normalized** (different vendors can both use `DC-041`), plus **file hash** for identical re-uploads.
+- **Priority & false-alarm tolerance:**
+  - Safety (never missing a shortage/damage/wrong item) beats speed.
+  - Acceptable caution: 1–2 extra flags per 10 challans; >5 false flags per 10 causes alert fatigue.
+- **Sample data agreement:**
+  - Real supplier challans **cannot** be shared due to vendor confidentiality (rates, GST, bank/phone info).
+  - Agreed plan: build **50+ realistic synthetic PO–Challan pairs** matching the exact layout mix (clean, naming/grade traps, unit mismatches, short/damaged notes, structural traps). **Print 6–10**, add handwritten ballpoint remarks, tilt/crumple slightly, and photograph them with a phone for realistic messiness.
+  - User agreed to participate in **3 short V1 testing sessions** later (Phase 8).
 
 ---
 
-## 4. 16-Point Problem Scorecard *(must be >= 12/16 before building)*
-*(Fill scores honestly after Session 2 — leave blank until confirmed.)*
+## 4. 16-Point Problem Scorecard *(pass bar: >= 12/16)*
 
-| Criterion | Score (0 / 1 / 2) | Evidence from Discovery |
+| Criterion | Score | Honest Evidence |
 | :--- | :---: | :--- |
-| Real user | `[TBD]` | `[Named anonymised role or mentor-simulated]` |
-| Frequency | `[TBD]` | `[Daily/weekly?]` |
-| Messy data | `[TBD]` | `[Scans, handwriting, mixed units, typos]` |
-| Existing system | `[TBD]` | `[Google Sheets, Gmail]` |
-| Clear metric | `[TBD]` | `[Minutes/challan + discrepancy recall]` |
-| AI is necessary | `[TBD]` | `[Vision OCR + semantic SKU matching + handwritten notes]` |
-| Risk to manage | `[TBD]` | `[Wrong GRN = paying for missing goods; wrong dispute email]` |
-| Fits 3 weeks | `[TBD]` | `[Single workflow, single user role]` |
-| **Total** | **`[TBD] / 16`** | — |
+| Real user | **1 / 2** | Simulated customer persona ("Ramesh", fictional storekeeper). Marked `1` (not `2`) for honesty because no real paying/external user is engaged yet; upgrade to `2` if a real storekeeper joins. |
+| Frequency | **2 / 2** | Daily (8–12 normal, 18–22 busy in simulated workflow). |
+| Messy data | **2 / 2** | Tilted phone photos, handwritten damage notes, naming/grade mismatches, mixed units (`boxes` vs `pcs`), partial shipments, missing PO refs. |
+| Existing system | **2 / 2** | Reads `PO Tracker` and writes `GRN Log` / `Exceptions` in Google Sheets; creates Gmail Drafts (OAuth 2.0). |
+| Clear metric | **2 / 2** | Reconciliation minutes per challan + discrepancy detection recall. |
+| AI is necessary | **2 / 2** | Vision OCR + handwritten remarks + semantic SKU/grade matching where rules fail, paired with deterministic Python maths. |
+| Risk to manage | **2 / 2** | Wrong GRN clears payment for missing goods; wrong dispute email damages vendor trust; mandatory human approval required. |
+| Fits 3 weeks | **2 / 2** | Single workflow, single user role, zero IoT/hardware dependencies. |
+| **Total** | **15 / 16** | **Passes (>= 12/16).** Ready to proceed to Phase 2. |
+
+---
+
+## 5. Key Design Decisions Locked from Discovery
+1. **Separate AI perception from deterministic maths:** Vision LLM extracts and matches; plain Python (`Decimal`) computes all quantities, conversions, and flags.
+2. **Never assume pack sizes:** Unknown unit conversions (e.g., `4 boxes` without `pcs/box` in PO or conversion table) must flag for manual review (`UNIT_UNKNOWN`).
+3. **Check size and grade strictly:** `M10x40` must not match `M10x50`; `SS304` must not match `SS316`.
+4. **Track cumulative approved quantity** across challans for partial shipments.
+5. **Deduplicate on `(normalized vendor, normalized challan_no)` AND file hash.**
+6. **Zero auto-actions:** No automatic Google Sheets writes and **zero `gmail.send` calls** in code — Gmail Drafts only.
+7. **Mask sensitive fields** (phone numbers, bank details) before logging.
