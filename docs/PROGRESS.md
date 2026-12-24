@@ -24,6 +24,6 @@ Last updated: 2026-12-24
 - [ ] **Phase 10:** Final `README.md`, `docs/ARCHITECTURE.md`, `docs/RUNBOOK.md`, `docs/CASE_STUDY.md`, `docs/DEMO_SCRIPT.md`, `docs/MOCK_INTERVIEW.md`
 
 ## Open Reminders Before Next Phases
-- Set real Git author (`user.name` and `user.email`) locally in this repo (global is currently `Your Name <you@example.com>`).
+- [x] Local Git author configured for this repo (`ranaveer53`).
 - Decide whether Phase 1 discovery is with a **real storekeeper/warehouse clerk** or a **mentor-simulated customer** (labelled `"simulated"`).
 - Note on OneDrive: if `.venv` or SQLite DB hits file-sync lock errors later, keep `.venv`/DB outside OneDrive or pause syncing for those folders.
