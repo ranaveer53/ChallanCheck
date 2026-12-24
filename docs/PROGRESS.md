@@ -3,7 +3,7 @@
 Last updated: 2026-12-24
 
 ## Current Status
-- **Active phase:** Phase 0 (complete — waiting for user to say `next` to start Phase 1)
+- **Active phase:** Phase 1 (in progress — discovery question sheet & `docs/DISCOVERY.md` template added; awaiting Session 1 & Session 2)
 - **Repository:** `https://github.com/ranaveer53/ChallanCheck.git`
 - **Local path:** `C:\Users\Ranaveer Gangarapu\OneDrive\Documents\ChallanCheck`
 - **Branch:** `main`
@@ -12,7 +12,7 @@ Last updated: 2026-12-24
 
 ## Phase Checklist
 - [x] **Phase 0:** Repo setup, `.gitignore`, `AGENTS.md`, first push confirmed, folder structure, `.env.example`, accounts/keys list, `docs/PROGRESS.md`, `docs/LEARNING.md`
-- [ ] **Phase 1:** Discovery questions / sessions (2+ sessions, real or labelled simulated) & `docs/DISCOVERY.md`
+- [~] **Phase 1:** Discovery questions / sessions (2+ sessions, real or labelled simulated) & `docs/DISCOVERY.md` *(template ready; sessions pending)*
 - [ ] **Phase 2:** Pydantic schemas & deterministic reconciler (unit tests first, no LLM)
 - [ ] **Phase 3:** 50+ case labelled eval set (with hold-out split) & `evals/README.md`
 - [ ] **Phase 4:** Extractor, semantic matcher, eval runner & V1 baseline (`evals/reports/v1_report.md`, `report.md`)
