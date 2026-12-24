@@ -102,6 +102,19 @@ _DAMAGE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+# Extracts numeric damaged quantities with optional unit, e.g. "8 damaged",
+# "2L leaked", "3 pcs broken", or "damaged: 8".
+_DAMAGED_QTY_BEFORE_RE = re.compile(
+    r"\b(\d+(?:\.\d+)?)\s*(pcs?|nos?|kg|kgs|g|gm|gms|l|ltr|ltrs|litres?|liters?|ml|m|mtr|cm|mm|box(?:es)?|bags?)?\s*"
+    r"(?:damag\w*|broken|leak\w*|crack\w*|bent|defec\w*|reject\w*|torn|crush\w*)\b",
+    re.IGNORECASE,
+)
+_DAMAGED_QTY_AFTER_RE = re.compile(
+    r"\b(?:damag\w*|broken|leak\w*|crack\w*|bent|defec\w*|reject\w*|torn|crush\w*)\s*[:=-]?\s*"
+    r"(\d+(?:\.\d+)?)\s*(pcs?|nos?|kg|kgs|g|gm|gms|l|ltr|ltrs|litres?|liters?|ml|m|mtr|cm|mm|box(?:es)?|bags?)?\b",
+    re.IGNORECASE,
+)
+
 _PARTIAL_PATTERN = re.compile(
     r"\b(partial|lot\s*\d+|part\s*\d+|balance\s+pending|remaining|next\s+week|installment)\b",
     re.IGNORECASE,
@@ -142,6 +155,41 @@ def detect_damage_remark(*texts: Optional[str]) -> bool:
     if not combined:
         return False
     return bool(_DAMAGE_PATTERN.search(combined))
+
+
+def extract_damaged_qty(
+    text: Optional[str], line_unit: Optional[str] = None
+) -> Optional[Decimal]:
+    """Sum numeric damaged quantities mentioned in a remark when units are compatible.
+
+    Returns ``None`` if no numeric damaged quantity is found or if the remark unit
+    cannot be safely compared against ``line_unit``.
+    """
+    if not text:
+        return None
+
+    total = Decimal("0")
+    found = False
+    target_unit = normalize_unit(line_unit)
+    matched_spans: list[tuple[int, int]] = []
+
+    for pattern in (_DAMAGED_QTY_BEFORE_RE, _DAMAGED_QTY_AFTER_RE):
+        for match in pattern.finditer(text):
+            span = match.span()
+            if any(not (span[1] <= s[0] or span[0] >= s[1]) for s in matched_spans):
+                continue
+            raw_qty = Decimal(match.group(1))
+            raw_unit = match.group(2)
+            if raw_unit and target_unit:
+                converted = convert_quantity(raw_qty, raw_unit, target_unit, {})
+                if converted is None:
+                    return None
+                raw_qty = converted
+            total += raw_qty
+            matched_spans.append(span)
+            found = True
+
+    return total if found else None
 
 
 def _detect_partial_remark(*texts: Optional[str]) -> bool:
@@ -324,6 +372,12 @@ def reconcile_challan(
             if detect_damage_remark(c_line.notes):
                 _add_unique_flag(flags, ReconciliationFlag.DAMAGED)
                 reasons.append(f"Damage remark detected: {c_line.notes}")
+                damaged_qty = extract_damaged_qty(c_line.notes, c_line.unit)
+                if damaged_qty is not None and c_line.qty is not None and damaged_qty > c_line.qty:
+                    _add_unique_flag(flags, ReconciliationFlag.DAMAGED_EXCEEDS_RECEIVED)
+                    reasons.append(
+                        f"Reported damaged qty ({damaged_qty}) exceeds received qty ({c_line.qty}); verify counts."
+                    )
             if c_line.extraction_confidence < confidence_threshold:
                 _add_unique_flag(flags, ReconciliationFlag.LOW_CONFIDENCE)
                 reasons.append(
@@ -448,6 +502,12 @@ def reconcile_challan(
             if detect_damage_remark(c_line.notes):
                 _add_unique_flag(flags, ReconciliationFlag.DAMAGED)
                 reasons.append(f"Damage remark detected: {c_line.notes}")
+                damaged_qty = extract_damaged_qty(c_line.notes, c_line.unit)
+                if damaged_qty is not None and c_line.qty is not None and damaged_qty > c_line.qty:
+                    _add_unique_flag(flags, ReconciliationFlag.DAMAGED_EXCEEDS_RECEIVED)
+                    reasons.append(
+                        f"Reported damaged qty ({damaged_qty}) exceeds received qty ({c_line.qty}); verify counts."
+                    )
 
             if (
                 c_line.extraction_confidence < confidence_threshold

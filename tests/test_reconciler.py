@@ -17,6 +17,7 @@ from app.schemas.models import (
 from app.services.reconciler import (
     convert_quantity,
     detect_damage_remark,
+    extract_damaged_qty,
     has_size_or_grade_mismatch,
     is_duplicate_challan,
     reconcile_challan,
@@ -506,3 +507,165 @@ def test_schema_rejects_extra_fields() -> None:
             unit="pcs",
             unexpected_field="nope",  # type: ignore[call-arg]
         )
+
+
+def test_two_challan_lines_same_po_line_summed_with_unit_conversion() -> None:
+    po = PurchaseOrder(
+        po_number="PO-1010",
+        vendor="V1",
+        lines=[POLine(line_id="L1", item_name="Bearing 6204", ordered_qty=Decimal("40"), unit="pcs")],
+    )
+    challan = ExtractedChallan(
+        vendor="V1",
+        challan_no="DC-1010",
+        po_ref="PO-1010",
+        extraction_confidence=0.95,
+        line_items=[
+            ExtractedChallanLine(
+                line_index=0, name="Bearing 6204", qty=Decimal("2"), unit="dozen", extraction_confidence=0.95
+            ),
+            ExtractedChallanLine(
+                line_index=1, name="Bearing 6204", qty=Decimal("16"), unit="pcs", extraction_confidence=0.95
+            ),
+        ],
+    )
+    matches = [
+        LineMatch(challan_line_index=0, po_line_id="L1", match_confidence=0.95),
+        LineMatch(challan_line_index=1, po_line_id="L1", match_confidence=0.95),
+    ]
+
+    result = reconcile_challan(challan, po, matches)
+    diff = result.line_diffs[0]
+    assert diff.received_qty == Decimal("40")
+    assert diff.delta_qty == Decimal("0")
+    assert diff.flags == [ReconciliationFlag.MATCH]
+    assert not result.overall_needs_review
+
+
+def test_second_partial_shipment_exceeds_po_quantity() -> None:
+    po = PurchaseOrder(
+        po_number="PO-1011",
+        vendor="V1",
+        lines=[
+            POLine(
+                line_id="L1",
+                item_name="Bracket",
+                ordered_qty=Decimal("100"),
+                unit="pcs",
+                already_received_qty=Decimal("60"),
+            )
+        ],
+    )
+    challan_lot2 = ExtractedChallan(
+        vendor="V1",
+        challan_no="DC-1011-B",
+        po_ref="PO-1011",
+        extraction_confidence=0.95,
+        line_items=[
+            ExtractedChallanLine(
+                line_index=0, name="Bracket", qty=Decimal("50"), unit="pcs", extraction_confidence=0.95
+            )
+        ],
+    )
+    matches = [LineMatch(challan_line_index=0, po_line_id="L1", match_confidence=0.95)]
+
+    result = reconcile_challan(challan_lot2, po, matches)
+    diff = result.line_diffs[0]
+    assert diff.remaining_before_qty == Decimal("40")
+    assert diff.received_qty == Decimal("50")
+    assert diff.delta_qty == Decimal("10")
+    assert diff.flags == [ReconciliationFlag.EXCESS_QTY]
+    assert diff.needs_review
+    assert result.overall_needs_review
+
+
+def test_zero_quantity_flagged_short_and_negative_quantity_rejected() -> None:
+    po = PurchaseOrder(
+        po_number="PO-1012",
+        vendor="V1",
+        lines=[POLine(line_id="L1", item_name="Bearing 6204", ordered_qty=Decimal("10"), unit="pcs")],
+    )
+    challan_zero = ExtractedChallan(
+        vendor="V1",
+        challan_no="DC-1012",
+        po_ref="PO-1012",
+        extraction_confidence=0.95,
+        line_items=[
+            ExtractedChallanLine(
+                line_index=0, name="Bearing 6204", qty=Decimal("0"), unit="pcs", extraction_confidence=0.95
+            )
+        ],
+    )
+    matches = [LineMatch(challan_line_index=0, po_line_id="L1", match_confidence=0.95)]
+
+    result = reconcile_challan(challan_zero, po, matches)
+    diff = result.line_diffs[0]
+    assert diff.received_qty == Decimal("0")
+    assert diff.delta_qty == Decimal("-10")
+    assert diff.flags == [ReconciliationFlag.SHORT_QTY]
+    assert diff.needs_review
+    assert result.overall_needs_review
+
+    with pytest.raises(ValidationError):
+        ExtractedChallanLine(line_index=0, name="Bearing 6204", qty=Decimal("-5"), unit="pcs")
+
+
+def test_damaged_qty_larger_than_received_qty_flagged() -> None:
+    assert extract_damaged_qty("8 damaged", "pcs") == Decimal("8")
+    assert extract_damaged_qty("2L leaked in transit", "L") == Decimal("2")
+    assert extract_damaged_qty("damaged: 6", "pcs") == Decimal("6")
+    # Incompatible unit in remark (box vs pcs) must not produce a fake comparison.
+    assert extract_damaged_qty("1 box damaged", "pcs") is None
+
+    po = PurchaseOrder(
+        po_number="PO-1013",
+        vendor="V1",
+        lines=[POLine(line_id="L1", item_name="Bracket", ordered_qty=Decimal("10"), unit="pcs")],
+    )
+    challan = ExtractedChallan(
+        vendor="V1",
+        challan_no="DC-1013",
+        po_ref="PO-1013",
+        extraction_confidence=0.95,
+        line_items=[
+            ExtractedChallanLine(
+                line_index=0,
+                name="Bracket",
+                qty=Decimal("5"),
+                unit="pcs",
+                notes="8 damaged in transit",
+                extraction_confidence=0.95,
+            )
+        ],
+    )
+    matches = [LineMatch(challan_line_index=0, po_line_id="L1", match_confidence=0.95)]
+
+    result = reconcile_challan(challan, po, matches)
+    diff = result.line_diffs[0]
+    assert ReconciliationFlag.DAMAGED in diff.flags
+    assert ReconciliationFlag.DAMAGED_EXCEEDS_RECEIVED in diff.flags
+    assert ReconciliationFlag.SHORT_QTY in diff.flags
+    assert diff.delta_qty == Decimal("-5")
+    assert diff.needs_review
+    assert result.overall_needs_review
+
+    # Sanity check: damaged qty <= received qty must NOT trigger DAMAGED_EXCEEDS_RECEIVED.
+    challan_ok = ExtractedChallan(
+        vendor="V1",
+        challan_no="DC-1014",
+        po_ref="PO-1013",
+        extraction_confidence=0.95,
+        line_items=[
+            ExtractedChallanLine(
+                line_index=0,
+                name="Bracket",
+                qty=Decimal("10"),
+                unit="pcs",
+                notes="2 damaged",
+                extraction_confidence=0.95,
+            )
+        ],
+    )
+    result_ok = reconcile_challan(challan_ok, po, matches)
+    assert ReconciliationFlag.DAMAGED in result_ok.line_diffs[0].flags
+    assert ReconciliationFlag.DAMAGED_EXCEEDS_RECEIVED not in result_ok.line_diffs[0].flags

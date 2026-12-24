@@ -15,7 +15,7 @@ Last updated: 2026-12-24
 ## Phase Checklist
 - [x] **Phase 0:** Repo setup, `.gitignore`, `AGENTS.md`, first push confirmed, folder structure, `.env.example`, accounts/keys list, `docs/PROGRESS.md`, `docs/LEARNING.md`
 - [x] **Phase 1:** Discovery questions / 2 **SIMULATED** sessions, agreed metrics, 15/16 scorecard & `docs/DISCOVERY.md`
-- [x] **Phase 2:** Strict Pydantic v2 schemas (`app/schemas/models.py`), deterministic `Decimal` reconciler (`app/services/reconciler.py`), and 16 passing unit tests (`tests/test_reconciler.py`) — zero LLM calls
+- [x] **Phase 2:** Strict Pydantic v2 schemas (`app/schemas/models.py`), deterministic `Decimal` reconciler (`app/services/reconciler.py`), and 20 passing unit tests (`tests/test_reconciler.py`) — zero LLM calls
 - [ ] **Phase 3:** 50+ case labelled eval set (with hold-out split) & `evals/README.md`
 - [ ] **Phase 4:** Extractor, semantic matcher, eval runner & V1 baseline (`evals/reports/v1_report.md`, `report.md`)
 - [ ] **Phase 5:** Database, LLM observability logs, login, upload UI, side-by-side review screen, `/metrics`
