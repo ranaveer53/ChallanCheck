@@ -1,0 +1,74 @@
+{
+  "case_id": "case_035",
+  "category": "unit_mismatch",
+  "split": "holdout",
+  "description": "TRAP: packs vs pcs with no PO factor",
+  "visual_effects": [
+    "tilt"
+  ],
+  "expected_extraction": {
+    "vendor": "Sahyadri Cutting Tools (Fictional)",
+    "challan_no": "DC-3035",
+    "challan_date": "2026-12-14",
+    "po_ref": "PO-2035",
+    "handwritten_notes": null,
+    "line_items": [
+      {
+        "line_index": 0,
+        "name": "Hex Nut M10 SS304",
+        "qty": "8",
+        "unit": "packs",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      }
+    ],
+    "unreadable_fields": [],
+    "extraction_confidence": 0.94
+  },
+  "expected_matches": [
+    {
+      "challan_line_index": 0,
+      "po_line_id": "L1",
+      "match_confidence": 0.95,
+      "reason": "Exact name, unit differs",
+      "size_grade_mismatch": false
+    }
+  ],
+  "expected_reconciliation": {
+    "po_number": "PO-2035",
+    "vendor": "Sahyadri Cutting Tools (Fictional)",
+    "challan_no": "DC-3035",
+    "document_flags": [],
+    "document_reasons": [],
+    "needs_po_selection": false,
+    "is_duplicate": false,
+    "overall_needs_review": true,
+    "line_diffs": [
+      {
+        "po_line_id": "L1",
+        "po_item_name": "Hex Nut M10 SS304",
+        "challan_line_index": 0,
+        "challan_item_name": "Hex Nut M10 SS304",
+        "ordered_qty": "200",
+        "already_received_qty": "0",
+        "remaining_before_qty": "200",
+        "received_raw_qty": "8",
+        "received_raw_unit": "packs",
+        "received_qty": null,
+        "unit": "pcs",
+        "delta_qty": null,
+        "match_confidence": 0.95,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Cannot convert 'packs' to PO unit 'pcs' without an explicit factor."
+        ],
+        "flags": [
+          "UNIT_UNKNOWN"
+        ],
+        "needs_review": true
+      }
+    ]
+  }
+}

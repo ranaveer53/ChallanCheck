@@ -1,0 +1,44 @@
+{
+  "po_number": "PO-2005",
+  "vendor": "Deccan Lubricants Ltd (Fictional)",
+  "po_date": "2026-12-06",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Welding Electrode E6013",
+      "sku": "SKU-150",
+      "ordered_qty": "10",
+      "unit": "kg",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "Teflon Tape 12mm",
+      "sku": "SKU-151",
+      "ordered_qty": "12",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L3",
+      "item_name": "SS304 Hex Bolt M10x40",
+      "sku": "SKU-152",
+      "ordered_qty": "100",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L4",
+      "item_name": "Deep Groove Bearing 6204-2RS",
+      "sku": "SKU-153",
+      "ordered_qty": "10",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

@@ -95,4 +95,35 @@ A simple running journal so I can explain every decision in an interview.
 3. **How does your reconciler handle partial shipments without causing false shortage alarms on Lot 2?**
    *Answer:* Each `POLine` carries `already_received_qty` summed from previously approved challans. Before comparing Lot 2, the reconciler computes `remaining_before_qty = ordered_qty - already_received_qty`. If Lot 1 brought `60` of `100`, Lot 2 bringing `40` produces `delta_qty = 0` and flags as `MATCH`.
 
+---
+
+## Phase 3 — 50-Case Truth-First Evaluation Set
+
+### What we built
+- Reproducible generator script `evals/build_dataset.py` (fixed seed) creating **50 synthetic Delivery Challan cases** (`15 clean_match`, `10 naming_mismatch`, `10 unit_mismatch`, `10 qty_damage`, `5 structural_trap`) split evenly into **`34 dev`** and **`16 holdout`** cases in `evals/manifest.json`.
+- Varied PNG challan images (4 distinct layouts, fonts, paper tints, faint `GATE RECEIVED` stamps, angled red/blue margin notes, noise, tilt, blur on `case_049`, and `90°` rotation on `case_050`).
+- Clearly fictional PII footers (`+91-90000-00011`, `000000001234`, `DEMO0000001`) on a subset of images to test PII masking later in Phase 7.
+- Automated consistency test `tests/test_eval_dataset.py` verifying all 50 `po.json`, `ground_truth.json`, and `challan.png` files against Pydantic schemas and confirming `reconcile_challan()` reproduces every expected label identically (`22 passed in 2.07s`).
+- `evals/README.md` documenting generation, cleaning, split discipline, and step-by-step instructions to print 6–10 cases, add real handwritten notes, photograph them, and hand-check labels.
+- Real dependency catch: **Pillow `13.0.0` dropped Python 3.10 support**, so we pinned `Pillow==12.3.0` in `requirements.txt`.
+
+### Why we did it this way
+- **Truth-first before calling Gemini:** Defining ground truth before writing prompts prevents circular "grade the model using its own outputs" mistakes.
+- **Hold-out split (`34 dev / 16 holdout`):** If you tune prompts by inspecting all 50 failures, your score looks artificially high on those 50 examples but drops on unseen challans. Keeping 16 balanced hold-out cases untouched measures real generalization.
+- **Visual inspection caught layout overlap:** Reading generated images revealed footer text colliding with the border on layouts 0 and 2 — fixed immediately before committing.
+
+### Alternatives considered
+1. **Using real vendor challans directly in Git:** Violates privacy and FDE security rules (real supplier rates, phone numbers, GST/bank details must never enter a public repo).
+2. **All crisp, identical white PDFs:** Way too easy — makes vision OCR look falsely perfect (`99%+`) while collapsing on real tilted/blurry/handwritten photos.
+3. **One big unsplit 50-case set:** Risks overfitting prompt rules to specific test items.
+
+### 3 likely interview questions (with answers)
+1. **Why do you keep a separate `holdout` split in your evaluation set?**
+   *Answer:* I inspect errors only on the `34 dev` cases when tuning prompts and matching rules. The `16 holdout` cases are never examined during tuning, so the V1 vs V2 comparison on holdout shows whether changes truly generalize instead of memorizing the dev examples.
+2. **How do you know your ground-truth labels don't have bugs or drift?**
+   *Answer:* `evals/build_dataset.py` builds the truth inputs first and computes expected flags with the unit-tested deterministic reconciler. `tests/test_eval_dataset.py` re-validates all 50 cases against Pydantic schemas and re-runs `reconcile_challan()` on every test run to catch any label drift.
+3. **Aren't synthetic images too clean compared to real warehouse photos?**
+   *Answer:* Yes, synthetic images alone are not enough. That is why we added varied layouts, stamps, tilt, blur, noise, and 90° rotation — and documented the manual step in `evals/README.md` to print 6–10 cases, add real ballpoint-pen remarks, and photograph them under indoor light.
+
+
 

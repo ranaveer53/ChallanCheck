@@ -1,0 +1,17 @@
+{
+  "po_number": "PO-2034",
+  "vendor": "Metro Bearings Co (Fictional)",
+  "po_date": "2026-12-11",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Silica Gel Pouches",
+      "sku": null,
+      "ordered_qty": "50",
+      "unit": "kg",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

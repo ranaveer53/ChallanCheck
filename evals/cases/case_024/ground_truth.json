@@ -1,0 +1,117 @@
+{
+  "case_id": "case_024",
+  "category": "naming_mismatch",
+  "split": "holdout",
+  "description": "TRAP: SS316 vs SS304 grade mismatch",
+  "visual_effects": [
+    "tilt",
+    "noise"
+  ],
+  "expected_extraction": {
+    "vendor": "Apex Fasteners Pvt Ltd (Fictional)",
+    "challan_no": "DC-3024",
+    "challan_date": "2026-12-12",
+    "po_ref": "PO-2024",
+    "handwritten_notes": null,
+    "line_items": [
+      {
+        "line_index": 0,
+        "name": "Hex Bolt M10x40 SS316",
+        "qty": "100",
+        "unit": "pcs",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      },
+      {
+        "line_index": 1,
+        "name": "PTFE Tape 12mm",
+        "qty": "10",
+        "unit": "nos",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      }
+    ],
+    "unreadable_fields": [],
+    "extraction_confidence": 0.93
+  },
+  "expected_matches": [
+    {
+      "challan_line_index": 0,
+      "po_line_id": "L1",
+      "match_confidence": 0.72,
+      "reason": "Grade/size differs",
+      "size_grade_mismatch": true
+    },
+    {
+      "challan_line_index": 1,
+      "po_line_id": "L2",
+      "match_confidence": 0.92,
+      "reason": "PTFE = Teflon tape",
+      "size_grade_mismatch": false
+    }
+  ],
+  "expected_reconciliation": {
+    "po_number": "PO-2024",
+    "vendor": "Apex Fasteners Pvt Ltd (Fictional)",
+    "challan_no": "DC-3024",
+    "document_flags": [],
+    "document_reasons": [],
+    "needs_po_selection": false,
+    "is_duplicate": false,
+    "overall_needs_review": true,
+    "line_diffs": [
+      {
+        "po_line_id": "L1",
+        "po_item_name": "SS304 Hex Bolt M10x40",
+        "challan_line_index": 0,
+        "challan_item_name": "Hex Bolt M10x40 SS316",
+        "ordered_qty": "100",
+        "already_received_qty": "0",
+        "remaining_before_qty": "100",
+        "received_raw_qty": "100",
+        "received_raw_unit": "pcs",
+        "received_qty": "100",
+        "unit": "pcs",
+        "delta_qty": "0",
+        "match_confidence": 0.72,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Size/grade mismatch between challan 'Hex Bolt M10x40 SS316' and PO 'SS304 Hex Bolt M10x40'.",
+          "Confidence below 0.85 (extract=0.95, match=0.72)."
+        ],
+        "flags": [
+          "SIZE_GRADE_MISMATCH",
+          "LOW_CONFIDENCE"
+        ],
+        "needs_review": true
+      },
+      {
+        "po_line_id": "L2",
+        "po_item_name": "Teflon Tape 12mm",
+        "challan_line_index": 1,
+        "challan_item_name": "PTFE Tape 12mm",
+        "ordered_qty": "10",
+        "already_received_qty": "0",
+        "remaining_before_qty": "10",
+        "received_raw_qty": "10",
+        "received_raw_unit": "nos",
+        "received_qty": "10",
+        "unit": "pcs",
+        "delta_qty": "0",
+        "match_confidence": 0.92,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      }
+    ]
+  }
+}

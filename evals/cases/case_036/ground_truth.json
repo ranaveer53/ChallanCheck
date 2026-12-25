@@ -1,0 +1,117 @@
+{
+  "case_id": "case_036",
+  "category": "qty_damage",
+  "split": "dev",
+  "description": "Short + handwritten leak remark",
+  "visual_effects": [
+    "handwritten_note",
+    "noise"
+  ],
+  "expected_extraction": {
+    "vendor": "Deccan Lubricants Ltd (Fictional)",
+    "challan_no": "DC-3036",
+    "challan_date": "2026-12-08",
+    "po_ref": "PO-2036",
+    "handwritten_notes": null,
+    "line_items": [
+      {
+        "line_index": 0,
+        "name": "Industrial Cutting Coolant",
+        "qty": "18",
+        "unit": "L",
+        "notes": "2L leaked in transit",
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      },
+      {
+        "line_index": 1,
+        "name": "SS304 Washer M10",
+        "qty": "50",
+        "unit": "pcs",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      }
+    ],
+    "unreadable_fields": [],
+    "extraction_confidence": 0.92
+  },
+  "expected_matches": [
+    {
+      "challan_line_index": 0,
+      "po_line_id": "L1",
+      "match_confidence": 0.94,
+      "reason": "Matched item",
+      "size_grade_mismatch": false
+    },
+    {
+      "challan_line_index": 1,
+      "po_line_id": "L2",
+      "match_confidence": 0.95,
+      "reason": "Matched washer",
+      "size_grade_mismatch": false
+    }
+  ],
+  "expected_reconciliation": {
+    "po_number": "PO-2036",
+    "vendor": "Deccan Lubricants Ltd (Fictional)",
+    "challan_no": "DC-3036",
+    "document_flags": [],
+    "document_reasons": [],
+    "needs_po_selection": false,
+    "is_duplicate": false,
+    "overall_needs_review": true,
+    "line_diffs": [
+      {
+        "po_line_id": "L1",
+        "po_item_name": "Industrial Cutting Coolant",
+        "challan_line_index": 0,
+        "challan_item_name": "Industrial Cutting Coolant",
+        "ordered_qty": "20",
+        "already_received_qty": "0",
+        "remaining_before_qty": "20",
+        "received_raw_qty": "18",
+        "received_raw_unit": "L",
+        "received_qty": "18",
+        "unit": "L",
+        "delta_qty": "-2",
+        "match_confidence": 0.94,
+        "extraction_confidence": 0.95,
+        "notes": "2L leaked in transit",
+        "reasons": [
+          "Damage remark detected: 2L leaked in transit",
+          "Short delivery: received 18 L vs remaining 20 L."
+        ],
+        "flags": [
+          "DAMAGED",
+          "SHORT_QTY"
+        ],
+        "needs_review": true
+      },
+      {
+        "po_line_id": "L2",
+        "po_item_name": "SS304 Washer M10",
+        "challan_line_index": 1,
+        "challan_item_name": "SS304 Washer M10",
+        "ordered_qty": "50",
+        "already_received_qty": "0",
+        "remaining_before_qty": "50",
+        "received_raw_qty": "50",
+        "received_raw_unit": "pcs",
+        "received_qty": "50",
+        "unit": "pcs",
+        "delta_qty": "0",
+        "match_confidence": 0.95,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      }
+    ]
+  }
+}

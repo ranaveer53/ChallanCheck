@@ -1,0 +1,19 @@
+{
+  "po_number": "PO-2031",
+  "vendor": "Godavari Packaging Works (Fictional)",
+  "po_date": "2026-12-08",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Welding Flux",
+      "sku": null,
+      "ordered_qty": "100",
+      "unit": "kg",
+      "already_received_qty": "0",
+      "unit_conversions": {
+        "bag_25kg": "25"
+      }
+    }
+  ]
+}

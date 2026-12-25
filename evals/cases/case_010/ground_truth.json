@@ -1,0 +1,152 @@
+{
+  "case_id": "case_010",
+  "category": "clean_match",
+  "split": "dev",
+  "description": "Clean exact match (3 lines, unit synonym check)",
+  "visual_effects": [],
+  "expected_extraction": {
+    "vendor": "Kaveri Industrial Supplies (Fictional)",
+    "challan_no": "DC-3010",
+    "challan_date": "2026-12-13",
+    "po_ref": "PO-2010",
+    "handwritten_notes": null,
+    "line_items": [
+      {
+        "line_index": 0,
+        "name": "Carbide Insert CNMG 120408",
+        "qty": "20",
+        "unit": "pcs",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      },
+      {
+        "line_index": 1,
+        "name": "Cable Tie 200mm Black",
+        "qty": "200",
+        "unit": "nos",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      },
+      {
+        "line_index": 2,
+        "name": "Welding Electrode E6013",
+        "qty": "10",
+        "unit": "kgs",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      }
+    ],
+    "unreadable_fields": [],
+    "extraction_confidence": 0.96
+  },
+  "expected_matches": [
+    {
+      "challan_line_index": 0,
+      "po_line_id": "L1",
+      "match_confidence": 0.96,
+      "reason": "Exact item match",
+      "size_grade_mismatch": false
+    },
+    {
+      "challan_line_index": 1,
+      "po_line_id": "L2",
+      "match_confidence": 0.96,
+      "reason": "Exact item match",
+      "size_grade_mismatch": false
+    },
+    {
+      "challan_line_index": 2,
+      "po_line_id": "L3",
+      "match_confidence": 0.96,
+      "reason": "Exact item match",
+      "size_grade_mismatch": false
+    }
+  ],
+  "expected_reconciliation": {
+    "po_number": "PO-2010",
+    "vendor": "Kaveri Industrial Supplies (Fictional)",
+    "challan_no": "DC-3010",
+    "document_flags": [],
+    "document_reasons": [],
+    "needs_po_selection": false,
+    "is_duplicate": false,
+    "overall_needs_review": false,
+    "line_diffs": [
+      {
+        "po_line_id": "L1",
+        "po_item_name": "Carbide Insert CNMG 120408",
+        "challan_line_index": 0,
+        "challan_item_name": "Carbide Insert CNMG 120408",
+        "ordered_qty": "20",
+        "already_received_qty": "0",
+        "remaining_before_qty": "20",
+        "received_raw_qty": "20",
+        "received_raw_unit": "pcs",
+        "received_qty": "20",
+        "unit": "pcs",
+        "delta_qty": "0",
+        "match_confidence": 0.96,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      },
+      {
+        "po_line_id": "L2",
+        "po_item_name": "Cable Tie 200mm Black",
+        "challan_line_index": 1,
+        "challan_item_name": "Cable Tie 200mm Black",
+        "ordered_qty": "200",
+        "already_received_qty": "0",
+        "remaining_before_qty": "200",
+        "received_raw_qty": "200",
+        "received_raw_unit": "nos",
+        "received_qty": "200",
+        "unit": "pcs",
+        "delta_qty": "0",
+        "match_confidence": 0.96,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      },
+      {
+        "po_line_id": "L3",
+        "po_item_name": "Welding Electrode E6013",
+        "challan_line_index": 2,
+        "challan_item_name": "Welding Electrode E6013",
+        "ordered_qty": "10",
+        "already_received_qty": "0",
+        "remaining_before_qty": "10",
+        "received_raw_qty": "10",
+        "received_raw_unit": "kgs",
+        "received_qty": "10",
+        "unit": "kg",
+        "delta_qty": "0",
+        "match_confidence": 0.96,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "case_id": "case_028",
+  "category": "unit_mismatch",
+  "split": "dev",
+  "description": "Safe conversion: 2000 g = 2 kg",
+  "visual_effects": [],
+  "expected_extraction": {
+    "vendor": "Deccan Lubricants Ltd (Fictional)",
+    "challan_no": "DC-3028",
+    "challan_date": "2026-12-07",
+    "po_ref": "PO-2028",
+    "handwritten_notes": null,
+    "line_items": [
+      {
+        "line_index": 0,
+        "name": "Epoxy Adhesive",
+        "qty": "2000",
+        "unit": "g",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      }
+    ],
+    "unreadable_fields": [],
+    "extraction_confidence": 0.94
+  },
+  "expected_matches": [
+    {
+      "challan_line_index": 0,
+      "po_line_id": "L1",
+      "match_confidence": 0.95,
+      "reason": "Exact name, unit differs",
+      "size_grade_mismatch": false
+    }
+  ],
+  "expected_reconciliation": {
+    "po_number": "PO-2028",
+    "vendor": "Deccan Lubricants Ltd (Fictional)",
+    "challan_no": "DC-3028",
+    "document_flags": [],
+    "document_reasons": [],
+    "needs_po_selection": false,
+    "is_duplicate": false,
+    "overall_needs_review": false,
+    "line_diffs": [
+      {
+        "po_line_id": "L1",
+        "po_item_name": "Epoxy Adhesive",
+        "challan_line_index": 0,
+        "challan_item_name": "Epoxy Adhesive",
+        "ordered_qty": "2",
+        "already_received_qty": "0",
+        "remaining_before_qty": "2",
+        "received_raw_qty": "2000",
+        "received_raw_unit": "g",
+        "received_qty": "2.000",
+        "unit": "kg",
+        "delta_qty": "0.000",
+        "match_confidence": 0.95,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      }
+    ]
+  }
+}

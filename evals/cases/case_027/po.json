@@ -1,0 +1,17 @@
+{
+  "po_number": "PO-2027",
+  "vendor": "Sahyadri Cutting Tools (Fictional)",
+  "po_date": "2026-12-04",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Washer M10 Flat",
+      "sku": null,
+      "ordered_qty": "120",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

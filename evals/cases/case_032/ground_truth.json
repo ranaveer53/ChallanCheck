@@ -1,0 +1,72 @@
+{
+  "case_id": "case_032",
+  "category": "unit_mismatch",
+  "split": "dev",
+  "description": "PO factor: 4 packs x 10 = 40 pcs",
+  "visual_effects": [],
+  "expected_extraction": {
+    "vendor": "Apex Fasteners Pvt Ltd (Fictional)",
+    "challan_no": "DC-3032",
+    "challan_date": "2026-12-11",
+    "po_ref": "PO-2032",
+    "handwritten_notes": null,
+    "line_items": [
+      {
+        "line_index": 0,
+        "name": "Grinding Wheel 4 inch",
+        "qty": "4",
+        "unit": "pack_10",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      }
+    ],
+    "unreadable_fields": [],
+    "extraction_confidence": 0.94
+  },
+  "expected_matches": [
+    {
+      "challan_line_index": 0,
+      "po_line_id": "L1",
+      "match_confidence": 0.95,
+      "reason": "Exact name, unit differs",
+      "size_grade_mismatch": false
+    }
+  ],
+  "expected_reconciliation": {
+    "po_number": "PO-2032",
+    "vendor": "Apex Fasteners Pvt Ltd (Fictional)",
+    "challan_no": "DC-3032",
+    "document_flags": [],
+    "document_reasons": [],
+    "needs_po_selection": false,
+    "is_duplicate": false,
+    "overall_needs_review": false,
+    "line_diffs": [
+      {
+        "po_line_id": "L1",
+        "po_item_name": "Grinding Wheel 4 inch",
+        "challan_line_index": 0,
+        "challan_item_name": "Grinding Wheel 4 inch",
+        "ordered_qty": "40",
+        "already_received_qty": "0",
+        "remaining_before_qty": "40",
+        "received_raw_qty": "4",
+        "received_raw_unit": "pack_10",
+        "received_qty": "40",
+        "unit": "pcs",
+        "delta_qty": "0",
+        "match_confidence": 0.95,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      }
+    ]
+  }
+}

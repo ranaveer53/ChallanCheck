@@ -1,0 +1,17 @@
+{
+  "po_number": "PO-2047",
+  "vendor": "Kaveri Industrial Supplies (Fictional)",
+  "po_date": "2026-12-03",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Deep Groove Bearing 6204-2RS",
+      "sku": null,
+      "ordered_qty": "10",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

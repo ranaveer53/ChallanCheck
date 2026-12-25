@@ -1,0 +1,26 @@
+{
+  "po_number": "PO-2050",
+  "vendor": "Deccan Lubricants Ltd (Fictional)",
+  "po_date": "2026-12-05",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Hydraulic Oil ISO 46",
+      "sku": null,
+      "ordered_qty": "25",
+      "unit": "L",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "Nitrile Safety Gloves",
+      "sku": null,
+      "ordered_qty": "20",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

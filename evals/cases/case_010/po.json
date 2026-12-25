@@ -1,0 +1,35 @@
+{
+  "po_number": "PO-2010",
+  "vendor": "Kaveri Industrial Supplies (Fictional)",
+  "po_date": "2026-12-11",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Carbide Insert CNMG 120408",
+      "sku": "SKU-200",
+      "ordered_qty": "20",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "Cable Tie 200mm Black",
+      "sku": "SKU-201",
+      "ordered_qty": "200",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L3",
+      "item_name": "Welding Electrode E6013",
+      "sku": "SKU-202",
+      "ordered_qty": "10",
+      "unit": "kg",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "po_number": "PO-2020",
+  "vendor": "Deccan Lubricants Ltd (Fictional)",
+  "po_date": "2026-12-06",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Hydraulic Oil ISO 46",
+      "sku": "OIL-HYD-46",
+      "ordered_qty": "25",
+      "unit": "L",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "Teflon Tape 12mm",
+      "sku": "TP-12",
+      "ordered_qty": "10",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

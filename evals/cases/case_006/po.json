@@ -1,0 +1,26 @@
+{
+  "po_number": "PO-2006",
+  "vendor": "Narmada Sheet Metals (Fictional)",
+  "po_date": "2026-12-07",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "SS304 Hex Bolt M10x40",
+      "sku": "SKU-160",
+      "ordered_qty": "100",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "Deep Groove Bearing 6204-2RS",
+      "sku": "SKU-161",
+      "ordered_qty": "10",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

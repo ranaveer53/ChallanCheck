@@ -1,0 +1,44 @@
+{
+  "po_number": "PO-2014",
+  "vendor": "Narmada Sheet Metals (Fictional)",
+  "po_date": "2026-12-15",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Nitrile Safety Gloves",
+      "sku": "SKU-240",
+      "ordered_qty": "30",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "V-Belt A42",
+      "sku": "SKU-241",
+      "ordered_qty": "6",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L3",
+      "item_name": "Hydraulic Oil ISO 46",
+      "sku": "SKU-242",
+      "ordered_qty": "25",
+      "unit": "L",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L4",
+      "item_name": "Mild Steel Flat Bar 50x6mm",
+      "sku": "SKU-243",
+      "ordered_qty": "40",
+      "unit": "m",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

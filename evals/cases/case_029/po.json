@@ -1,0 +1,17 @@
+{
+  "po_number": "PO-2029",
+  "vendor": "Narmada Sheet Metals (Fictional)",
+  "po_date": "2026-12-06",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Cutting Coolant",
+      "sku": null,
+      "ordered_qty": "5",
+      "unit": "L",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

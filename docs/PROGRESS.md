@@ -1,9 +1,9 @@
 # ChallanCheck Progress
 
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 ## Current Status
-- **Active phase:** Phase 2 complete (waiting for user to say `next` to start Phase 3)
+- **Active phase:** Phase 3 complete (waiting for user to hand-check/photograph sample challans if desired, and say `next` to start Phase 4 — Gemini API key needed in Phase 4)
 - **Discovery engagement type:** `SIMULATED` (fictional persona "Ramesh" at Deccan Precision Works — clearly labelled in `docs/DISCOVERY.md`; resume must say `"simulated customer engagement"`)
 - **Repository:** `https://github.com/ranaveer53/ChallanCheck.git`
 - **Local path:** `C:\Users\Ranaveer Gangarapu\OneDrive\Documents\ChallanCheck`
@@ -16,7 +16,7 @@ Last updated: 2026-12-24
 - [x] **Phase 0:** Repo setup, `.gitignore`, `AGENTS.md`, first push confirmed, folder structure, `.env.example`, accounts/keys list, `docs/PROGRESS.md`, `docs/LEARNING.md`
 - [x] **Phase 1:** Discovery questions / 2 **SIMULATED** sessions, agreed metrics, 15/16 scorecard & `docs/DISCOVERY.md`
 - [x] **Phase 2:** Strict Pydantic v2 schemas (`app/schemas/models.py`), deterministic `Decimal` reconciler (`app/services/reconciler.py`), and 20 passing unit tests (`tests/test_reconciler.py`) — zero LLM calls
-- [ ] **Phase 3:** 50+ case labelled eval set (with hold-out split) & `evals/README.md`
+- [x] **Phase 3:** 50-case truth-first synthetic eval set (`34 dev / 16 holdout`), varied PNG challans, `evals/manifest.json`, `evals/README.md`, and `tests/test_eval_dataset.py` (22 tests passing)
 - [ ] **Phase 4:** Extractor, semantic matcher, eval runner & V1 baseline (`evals/reports/v1_report.md`, `report.md`)
 - [ ] **Phase 5:** Database, LLM observability logs, login, upload UI, side-by-side review screen, `/metrics`
 - [ ] **Phase 6:** Google Sheets + Gmail OAuth 2.0 integration (drafts only, zero send calls, retries, idempotency)
@@ -27,5 +27,7 @@ Last updated: 2026-12-24
 
 ## Open Reminders Before Next Phases
 - [x] Local Git author configured for this repo (`ranaveer53`).
-- Decide whether Phase 1 discovery is with a **real storekeeper/warehouse clerk** or a **mentor-simulated customer** (labelled `"simulated"`).
-- Note on OneDrive: if `.venv` or SQLite DB hits file-sync lock errors later, keep `.venv`/DB outside OneDrive or pause syncing for those folders.
+- [x] Phase 1 discovery completed as **SIMULATED** (clearly disclosed).
+- [ ] Print & photograph 6–10 eval challans with real ballpoint-pen notes (`evals/README.md`) and hand-check sample labels.
+- [ ] Prepare **Google AI Studio Gemini API key** for Phase 4.
+- Note on OneDrive: `.venv` is kept outside OneDrive (`C:\Users\Ranaveer Gangarapu\.venvs\challancheck`).

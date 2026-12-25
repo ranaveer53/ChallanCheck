@@ -1,0 +1,17 @@
+{
+  "po_number": "PO-2026",
+  "vendor": "Metro Bearings Co (Fictional)",
+  "po_date": "2026-12-03",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Nitrile Gloves",
+      "sku": null,
+      "ordered_qty": "60",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

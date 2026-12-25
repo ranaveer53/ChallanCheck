@@ -1,0 +1,45 @@
+{
+  "case_id": "case_048",
+  "category": "structural_trap",
+  "split": "dev",
+  "description": "Missing PO number \u2014 must pause for manual PO selection",
+  "visual_effects": [
+    "noise"
+  ],
+  "expected_extraction": {
+    "vendor": "Metro Bearings Co (Fictional)",
+    "challan_no": "DC-3048",
+    "challan_date": "2026-12-07",
+    "po_ref": null,
+    "handwritten_notes": null,
+    "line_items": [
+      {
+        "line_index": 0,
+        "name": "V-Belt A42",
+        "qty": "6",
+        "unit": "pcs",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      }
+    ],
+    "unreadable_fields": [],
+    "extraction_confidence": 0.92
+  },
+  "expected_matches": [],
+  "expected_reconciliation": {
+    "po_number": null,
+    "vendor": "Metro Bearings Co (Fictional)",
+    "challan_no": "DC-3048",
+    "document_flags": [
+      "PO_MISSING"
+    ],
+    "document_reasons": [
+      "No PO reference found on challan; please select a PO."
+    ],
+    "needs_po_selection": true,
+    "is_duplicate": false,
+    "overall_needs_review": true,
+    "line_diffs": []
+  }
+}

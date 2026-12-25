@@ -1,0 +1,35 @@
+{
+  "po_number": "PO-2013",
+  "vendor": "Deccan Lubricants Ltd (Fictional)",
+  "po_date": "2026-12-14",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Industrial Cutting Coolant",
+      "sku": "SKU-230",
+      "ordered_qty": "20",
+      "unit": "L",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "Grinding Wheel 4 inch",
+      "sku": "SKU-231",
+      "ordered_qty": "15",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L3",
+      "item_name": "Nitrile Safety Gloves",
+      "sku": "SKU-232",
+      "ordered_qty": "30",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

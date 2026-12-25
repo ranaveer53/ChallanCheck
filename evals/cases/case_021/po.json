@@ -1,0 +1,26 @@
+{
+  "po_number": "PO-2021",
+  "vendor": "Narmada Sheet Metals (Fictional)",
+  "po_date": "2026-12-07",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Welding Electrode E6013",
+      "sku": "WLD-6013",
+      "ordered_qty": "10",
+      "unit": "kg",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "Teflon Tape 12mm",
+      "sku": "TP-12",
+      "ordered_qty": "10",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

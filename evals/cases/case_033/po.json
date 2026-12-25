@@ -1,0 +1,17 @@
+{
+  "po_number": "PO-2033",
+  "vendor": "Kaveri Industrial Supplies (Fictional)",
+  "po_date": "2026-12-10",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Mounting Bracket",
+      "sku": null,
+      "ordered_qty": "100",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

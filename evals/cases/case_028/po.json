@@ -1,0 +1,17 @@
+{
+  "po_number": "PO-2028",
+  "vendor": "Deccan Lubricants Ltd (Fictional)",
+  "po_date": "2026-12-05",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Epoxy Adhesive",
+      "sku": null,
+      "ordered_qty": "2",
+      "unit": "kg",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

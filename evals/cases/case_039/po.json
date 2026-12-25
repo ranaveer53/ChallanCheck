@@ -1,0 +1,26 @@
+{
+  "po_number": "PO-2039",
+  "vendor": "Godavari Packaging Works (Fictional)",
+  "po_date": "2026-12-09",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Deep Groove Bearing 6204",
+      "sku": null,
+      "ordered_qty": "10",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "SS304 Washer M10",
+      "sku": null,
+      "ordered_qty": "50",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

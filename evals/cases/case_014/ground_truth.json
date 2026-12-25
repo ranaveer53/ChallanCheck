@@ -1,0 +1,192 @@
+{
+  "case_id": "case_014",
+  "category": "clean_match",
+  "split": "holdout",
+  "description": "Clean exact match (4 lines, unit synonym check)",
+  "visual_effects": [],
+  "expected_extraction": {
+    "vendor": "Narmada Sheet Metals (Fictional)",
+    "challan_no": "DC-3014",
+    "challan_date": "2026-12-17",
+    "po_ref": "PO-2014",
+    "handwritten_notes": null,
+    "line_items": [
+      {
+        "line_index": 0,
+        "name": "Nitrile Safety Gloves",
+        "qty": "30",
+        "unit": "nos",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      },
+      {
+        "line_index": 1,
+        "name": "V-Belt A42",
+        "qty": "6",
+        "unit": "pcs",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      },
+      {
+        "line_index": 2,
+        "name": "Hydraulic Oil ISO 46",
+        "qty": "25",
+        "unit": "ltr",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      },
+      {
+        "line_index": 3,
+        "name": "Mild Steel Flat Bar 50x6mm",
+        "qty": "40",
+        "unit": "mtr",
+        "notes": null,
+        "pack_size_hint": null,
+        "extraction_confidence": 0.95
+      }
+    ],
+    "unreadable_fields": [],
+    "extraction_confidence": 0.96
+  },
+  "expected_matches": [
+    {
+      "challan_line_index": 0,
+      "po_line_id": "L1",
+      "match_confidence": 0.96,
+      "reason": "Exact item match",
+      "size_grade_mismatch": false
+    },
+    {
+      "challan_line_index": 1,
+      "po_line_id": "L2",
+      "match_confidence": 0.96,
+      "reason": "Exact item match",
+      "size_grade_mismatch": false
+    },
+    {
+      "challan_line_index": 2,
+      "po_line_id": "L3",
+      "match_confidence": 0.96,
+      "reason": "Exact item match",
+      "size_grade_mismatch": false
+    },
+    {
+      "challan_line_index": 3,
+      "po_line_id": "L4",
+      "match_confidence": 0.96,
+      "reason": "Exact item match",
+      "size_grade_mismatch": false
+    }
+  ],
+  "expected_reconciliation": {
+    "po_number": "PO-2014",
+    "vendor": "Narmada Sheet Metals (Fictional)",
+    "challan_no": "DC-3014",
+    "document_flags": [],
+    "document_reasons": [],
+    "needs_po_selection": false,
+    "is_duplicate": false,
+    "overall_needs_review": false,
+    "line_diffs": [
+      {
+        "po_line_id": "L1",
+        "po_item_name": "Nitrile Safety Gloves",
+        "challan_line_index": 0,
+        "challan_item_name": "Nitrile Safety Gloves",
+        "ordered_qty": "30",
+        "already_received_qty": "0",
+        "remaining_before_qty": "30",
+        "received_raw_qty": "30",
+        "received_raw_unit": "nos",
+        "received_qty": "30",
+        "unit": "pcs",
+        "delta_qty": "0",
+        "match_confidence": 0.96,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      },
+      {
+        "po_line_id": "L2",
+        "po_item_name": "V-Belt A42",
+        "challan_line_index": 1,
+        "challan_item_name": "V-Belt A42",
+        "ordered_qty": "6",
+        "already_received_qty": "0",
+        "remaining_before_qty": "6",
+        "received_raw_qty": "6",
+        "received_raw_unit": "pcs",
+        "received_qty": "6",
+        "unit": "pcs",
+        "delta_qty": "0",
+        "match_confidence": 0.96,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      },
+      {
+        "po_line_id": "L3",
+        "po_item_name": "Hydraulic Oil ISO 46",
+        "challan_line_index": 2,
+        "challan_item_name": "Hydraulic Oil ISO 46",
+        "ordered_qty": "25",
+        "already_received_qty": "0",
+        "remaining_before_qty": "25",
+        "received_raw_qty": "25",
+        "received_raw_unit": "ltr",
+        "received_qty": "25",
+        "unit": "L",
+        "delta_qty": "0",
+        "match_confidence": 0.96,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      },
+      {
+        "po_line_id": "L4",
+        "po_item_name": "Mild Steel Flat Bar 50x6mm",
+        "challan_line_index": 3,
+        "challan_item_name": "Mild Steel Flat Bar 50x6mm",
+        "ordered_qty": "40",
+        "already_received_qty": "0",
+        "remaining_before_qty": "40",
+        "received_raw_qty": "40",
+        "received_raw_unit": "mtr",
+        "received_qty": "40",
+        "unit": "m",
+        "delta_qty": "0",
+        "match_confidence": 0.96,
+        "extraction_confidence": 0.95,
+        "notes": null,
+        "reasons": [
+          "Exact quantity, unit, and specification match."
+        ],
+        "flags": [
+          "MATCH"
+        ],
+        "needs_review": false
+      }
+    ]
+  }
+}

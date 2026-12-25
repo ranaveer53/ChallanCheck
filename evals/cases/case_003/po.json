@@ -1,0 +1,26 @@
+{
+  "po_number": "PO-2003",
+  "vendor": "Metro Bearings Co (Fictional)",
+  "po_date": "2026-12-04",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Hydraulic Oil ISO 46",
+      "sku": "SKU-130",
+      "ordered_qty": "25",
+      "unit": "L",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "Mild Steel Flat Bar 50x6mm",
+      "sku": "SKU-131",
+      "ordered_qty": "40",
+      "unit": "m",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "po_number": "PO-2038",
+  "vendor": "Vindhya Electricals (Fictional)",
+  "po_date": "2026-12-08",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Grinding Wheel 4 inch",
+      "sku": null,
+      "ordered_qty": "20",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "SS304 Washer M10",
+      "sku": null,
+      "ordered_qty": "50",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}

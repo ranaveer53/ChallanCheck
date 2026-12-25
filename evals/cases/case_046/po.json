@@ -1,0 +1,17 @@
+{
+  "po_number": "PO-2046",
+  "vendor": "Apex Fasteners Pvt Ltd (Fictional)",
+  "po_date": "2026-12-02",
+  "status": "PARTIAL",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "Mounting Bracket",
+      "sku": null,
+      "ordered_qty": "100",
+      "unit": "pcs",
+      "already_received_qty": "60",
+      "unit_conversions": {}
+    }
+  ]
+}

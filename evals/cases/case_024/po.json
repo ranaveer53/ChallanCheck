@@ -1,0 +1,26 @@
+{
+  "po_number": "PO-2024",
+  "vendor": "Apex Fasteners Pvt Ltd (Fictional)",
+  "po_date": "2026-12-10",
+  "status": "OPEN",
+  "lines": [
+    {
+      "line_id": "L1",
+      "item_name": "SS304 Hex Bolt M10x40",
+      "sku": "BLT-M1040-304",
+      "ordered_qty": "100",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    },
+    {
+      "line_id": "L2",
+      "item_name": "Teflon Tape 12mm",
+      "sku": "TP-12",
+      "ordered_qty": "10",
+      "unit": "pcs",
+      "already_received_qty": "0",
+      "unit_conversions": {}
+    }
+  ]
+}
