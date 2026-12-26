@@ -84,6 +84,10 @@ def _is_retryable_error(exc: Exception) -> bool:
             "unavailable",
             "deadline",
             "timeout",
+            "disconnected",
+            "connection",
+            "remoteprotocol",
+            "reset by peer",
         )
     )
 

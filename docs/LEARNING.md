@@ -157,6 +157,12 @@ A simple running journal so I can explain every decision in an interview.
 3. **How do you prevent the matcher LLM from hallucinating a PO `line_id`?**
    *Answer:* `_sanitize_matches` compares every returned `po_line_id` against the actual set of `line_id` values on the Purchase Order. Any non-existent ID is rejected, turned into `po_line_id=None` with `match_confidence=0.0`, and recorded in `rejected_line_ids` so it routes to manual review.
 
+### Live V1 Baseline Run (2026-12-26)
+- **Debugging catch #1 (model availability/load):** Initial smoke test on `gemini-3.8-flash` hit `503 UNAVAILABLE` / `Server disconnected` (43.1s on a trivial prompt). A 5-model probe showed `gemini-3.5-flash-lite` responded in **1.9s**. Switched `.env` to `gemini-3.5-flash-lite` with official reference prices (`$0.30 / $2.50` per 1M tokens) — zero code changes required because model & prices live in config!
+- **Debugging catch #2 (cache poisoning):** Our first smoke test cached a failed API call (`api_errors=1`). Fixed `evals/run.py` to never cache responses when an API error occurred, and added disconnect/reset tokens to `_is_retryable_error` in `gemini_client.py`.
+- **Measured V1 result (50 synthetic cases — 34 dev / 16 holdout):** Qty 100.00%, Name 100.00%, Unit 100.00%, PO Match 100.00%, Discrepancy Recall 100.00%, FPR 0.00%, Avg Latency **6,223.8 ms** (5.2s dev / 8.3s holdout), Est. Cost **$0.001828/challan** (119,227 in / 22,245 out tokens; $0 Free Tier bill), 0 JSON/API errors.
+- **Honest interpretation:** A 100% synthetic baseline proves the pipeline works end-to-end, NOT that real warehouse photos are solved. We still need real printed + handwritten phone photos (and/or harder stress traps) to expose real failure modes for V2!
+
 
 
 

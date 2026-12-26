@@ -3,7 +3,8 @@
 Last updated: 2026-12-26
 
 ## Current Status
-- **Active phase:** Phase 4 code complete (29 mocked/unit tests passing) — waiting for local `.env` Gemini API key confirmation to run the live V1 baseline eval (`python -m evals.run --prompt-version v1 --split all`)
+- **Active phase:** Phase 4 complete (live V1 baseline measured on all 50 synthetic cases with `gemini-3.5-flash-lite` — waiting for user to say `next` to start Phase 5!)
+- **V1 Baseline (synthetic only — caveat in `v1_report.md`):** Qty 100.00%, Name 100.00%, Unit 100.00%, PO Match 100.00%, Discrepancy Recall 100.00%, FPR 0.00%, Avg latency 6,223.8 ms, Est. cost $0.001828/challan (Free Tier bill: $0), 0 JSON/API errors
 - **Discovery engagement type:** `SIMULATED` (fictional persona "Ramesh" at Deccan Precision Works — clearly labelled in `docs/DISCOVERY.md`; resume must say `"simulated customer engagement"`)
 - **Repository:** `https://github.com/ranaveer53/ChallanCheck.git`
 - **Local path:** `C:\Users\Ranaveer Gangarapu\OneDrive\Documents\ChallanCheck`
@@ -17,7 +18,7 @@ Last updated: 2026-12-26
 - [x] **Phase 1:** Discovery questions / 2 **SIMULATED** sessions, agreed metrics, 15/16 scorecard & `docs/DISCOVERY.md`
 - [x] **Phase 2:** Strict Pydantic v2 schemas (`app/schemas/models.py`), deterministic `Decimal` reconciler (`app/services/reconciler.py`), and 20 passing unit tests (`tests/test_reconciler.py`) — zero LLM calls
 - [x] **Phase 3:** 50-case truth-first synthetic eval set (`34 dev / 16 holdout`), varied PNG challans, `evals/manifest.json`, `evals/README.md`, and `tests/test_eval_dataset.py`
-- [~] **Phase 4:** Config, PII masking, `prompts/v1/`, Gemini client, extractor, matcher, `evals/run.py`, and mocked tests done (29 passing); **live V1 baseline run pending `.env` key**
+- [x] **Phase 4:** Config, PII masking, `prompts/v1/`, Gemini client, extractor, matcher, `evals/run.py`, 29 passing tests, **and live 50-case V1 baseline (`evals/reports/v1_report.md`, `report.md`)**
 - [ ] **Phase 5:** Database, LLM observability logs, login, upload UI, side-by-side review screen, `/metrics`
 - [ ] **Phase 6:** Google Sheets + Gmail OAuth 2.0 integration (drafts only, zero send calls, retries, idempotency)
 - [ ] **Phase 7:** PII masking tests, Dockerfile, GitHub Actions CI, public Render deploy

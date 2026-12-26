@@ -359,7 +359,7 @@ def run_eval(
     po_denom_dev = 0
     po_denom_holdout = 0
 
-    for entry in entries:
+    for idx, entry in enumerate(entries, start=1):
         po_raw = json.loads((ROOT_DIR / entry["po_path"]).read_text(encoding="utf-8"))
         po = PurchaseOrder.model_validate(po_raw) if po_raw is not None else None
         gt = json.loads((ROOT_DIR / entry["ground_truth_path"]).read_text(encoding="utf-8"))
@@ -395,7 +395,8 @@ def run_eval(
                 calls.extend(m_out.calls)
                 used_fallback = used_fallback or m_out.used_manual_fallback
 
-            if use_cache:
+            has_api_error = any(c.error_message and c.json_validation_errors == 0 for c in calls)
+            if use_cache and not has_api_error:
                 cpath.parent.mkdir(parents=True, exist_ok=True)
                 cpath.write_text(
                     json.dumps(
@@ -432,6 +433,14 @@ def run_eval(
                 calls,
                 used_fallback,
             )
+        )
+        last = results[-1]
+        print(
+            f"[{idx:02d}/{len(entries):02d}] {entry['case_id']} ({entry['category']}, {entry['split']}) "
+            f"| qty={last.qty_correct}/{last.gt_lines} name={last.name_correct}/{last.gt_lines} "
+            f"match={last.match_correct}/{last.gt_lines if po else 0} "
+            f"| {last.latency_ms:.0f}ms | err={last.api_errors + last.json_validation_errors}",
+            flush=True,
         )
 
     dev_results = [r for r in results if r.split == "dev"]
