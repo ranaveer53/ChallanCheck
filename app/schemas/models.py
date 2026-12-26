@@ -161,3 +161,28 @@ class ReconciliationResult(BaseModel):
     is_duplicate: bool = False
     overall_needs_review: bool = False
     line_diffs: list[LineDiff] = Field(default_factory=list)
+
+
+class LineMatchBatch(BaseModel):
+    """Wrapper schema for the semantic matcher LLM JSON response."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    matches: list[LineMatch] = Field(default_factory=list)
+
+
+class LLMCallRecord(BaseModel):
+    """Observability record logged for every LLM call (Phase 4 evals & Phase 5 DB)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    stage: str = Field(..., min_length=1)  # "extract" or "match"
+    prompt_version: str = Field(..., min_length=1)
+    model: str = Field(..., min_length=1)
+    latency_ms: float = Field(..., ge=0.0)
+    input_tokens: int = Field(default=0, ge=0)
+    output_tokens: int = Field(default=0, ge=0)
+    estimated_cost_usd: float = Field(default=0.0, ge=0.0)
+    json_validation_errors: int = Field(default=0, ge=0)
+    error_message: Optional[str] = None
+    cached: bool = False

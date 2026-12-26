@@ -4,3 +4,6 @@ pydantic==2.14.4
 pytest==8.4.2
 # Phase 3 eval image generation (Pillow 13.0.0 dropped Python 3.10 support)
 Pillow==12.3.0
+# Phase 4 Gemini API & env config
+google-genai==2.33.0
+python-dotenv==1.2.4

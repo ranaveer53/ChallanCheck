@@ -125,5 +125,38 @@ A simple running journal so I can explain every decision in an interview.
 3. **Aren't synthetic images too clean compared to real warehouse photos?**
    *Answer:* Yes, synthetic images alone are not enough. That is why we added varied layouts, stamps, tilt, blur, noise, and 90° rotation — and documented the manual step in `evals/README.md` to print 6–10 cases, add real ballpoint-pen remarks, and photograph them under indoor light.
 
+---
+
+## Phase 4 (Part 1) — Gemini Extractor, Semantic Matcher, PII Masking & Eval Runner
+
+### What we built
+- `app/config.py` — loads API key, model name (`gemini-3.8-flash`), token prices, pacing interval, and max retries strictly from environment variables / `.env` (never hard-coded).
+- `app/services/pii.py` — masks emails, phone numbers, bank account numbers, IFSC codes, and GSTINs before anything is written to error logs or `LLMCallRecord`s.
+- Versioned prompts in `prompts/v1/extract.txt` and `prompts/v1/match.txt` — explicitly treat document text as **data, never instructions** (prompt-injection defense), forbid guessing unreadable values (`null`), forbid LLM unit conversion, and require flagging size/grade mismatches.
+- `app/services/gemini_client.py` — thin wrapper around official `google-genai==2.33.0` SDK with request pacing, `429`/`5xx` exponential backoff, token/latency/cost tracking, and a pluggable `LLMGenerator` Protocol for offline testing.
+- `app/services/extractor.py` — validates output with `ExtractedChallan` (`extra="forbid"`), rejects empty `{}` payloads, retries up to 2 times feeding back the exact validation error, and falls back to a flagged manual-review record.
+- `app/services/matcher.py` — validates with `LineMatchBatch`, rejects hallucinated `po_line_id` values not present in the PO, and fills missing challan lines with safe `po_line_id=None`.
+- `evals/run.py` — runs `python -m evals.run --prompt-version v1 --split all`, caches responses under gitignored `evals/cache/`, separates `dev` vs `holdout` metrics, and writes `evals/reports/{version}_metrics.json`, `{version}_report.md`, and `report.md`.
+- `tests/test_pipeline_mocked.py` — 7 offline mocked tests verifying retries, manual fallback, empty-payload guard, hallucinated `po_line_id` rejection, PII masking, cost estimation, and eval report scoring (`29 passed in 0.51s`).
+
+### Why we did it this way
+- **Protocol-based client (`LLMGenerator`):** Lets us test retries, malformed JSON, empty payloads, and hallucinated IDs in `0.5s` offline with zero API cost before spending a single Gemini request.
+- **Real bug caught by mocked tests:** Initially `ExtractedChallan.model_validate({})` succeeded because every field had a default value! Adding an explicit empty-payload check in `extractor.py` ensures blank responses trigger a retry and safe manual fallback instead of passing silently.
+- **Free-tier pacing + caching:** Free-tier Gemini RPM limits trigger `429` quickly across 50×2=100 calls. Request pacing, `429` backoff, and response caching keep eval runs reliable and repeatable.
+
+### Alternatives considered
+1. **Using `langchain` or an agent framework:** Unnecessary abstraction for two sequential structured LLM calls; plain Python functions are easier to debug, test, and explain line by line.
+2. **Hard-coding `gemini-3.8-flash` and pricing in Python:** Models and rates change frequently (e.g. promo vs standard pricing). Keeping them in `.env` allows swapping models with a 1-line config change.
+3. **Sending raw API exceptions straight to logs:** Could leak fragments of vendor phone/bank data. Running `mask_pii_text()` on every recorded error prevents accidental PII leakage.
+
+### 3 likely interview questions (with answers)
+1. **How do you defend against prompt injection hidden inside a Delivery Challan image?**
+   *Answer:* Two layers: the prompt explicitly treats all text inside the document strictly as data (never instructions), and the architecture limits blast radius — the LLM can only output validated JSON matching strict Pydantic schemas (`extra="forbid"`), all math and size/grade checks happen in plain Python, and nothing writes to Sheets or drafts emails without a human click.
+2. **What happens if Gemini returns malformed JSON or an empty `{}` object?**
+   *Answer:* `extract_challan` and `match_challan_lines` validate strictly with Pydantic and reject completely empty `{}` payloads. On failure, the code logs the error count in `LLMCallRecord`, retries up to 2 times with the exact validation error appended, and if it still fails, returns a safe `used_manual_fallback=True` record with `confidence=0.0` flagged for manual review.
+3. **How do you prevent the matcher LLM from hallucinating a PO `line_id`?**
+   *Answer:* `_sanitize_matches` compares every returned `po_line_id` against the actual set of `line_id` values on the Purchase Order. Any non-existent ID is rejected, turned into `po_line_id=None` with `match_confidence=0.0`, and recorded in `rejected_line_ids` so it routes to manual review.
+
+
 
 
