@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Upload Challan — ChallanCheck{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Upload Delivery Challan / GRN</h1>
+    <p class="muted">Accepted: PNG, JPG, JPEG, PDF (max {{ max_upload_mb }} MB). Prompt: <code>{{ prompt_version }}</code> &middot; Model: <code>{{ active_model or 'not set' }}</code></p>
+  </div>
+  <a href="/" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<section class="card form-card">
+  <form method="post" action="/upload" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+
+    <label>
+      <span>Challan image or PDF *</span>
+      <input type="file" name="challan_file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" required>
+      <small class="muted">Uploads are validated by extension, MIME type, magic bytes, and size limit — stored privately behind login.</small>
+    </label>
+
+    <label>
+      <span>Purchase Order override (optional)</span>
+      <select name="po_number_override">
+        <option value="">Auto-detect from challan PO reference</option>
+        {% for po in pos %}
+        <option value="{{ po.po_number }}">{{ po.po_number }} — {{ po.vendor }}</option>
+        {% endfor %}
+      </select>
+      <small class="muted">Leave blank to let the pipeline detect the PO number automatically, or pick one if the challan omits it.</small>
+    </label>
+
+    <div class="alert alert-info">
+      <strong>Human-in-the-loop safety:</strong> Uploading runs vision extraction, PO line matching, and deterministic Decimal reconciliation. Nothing is auto-approved or written externally without your explicit click.
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Upload &amp; Reconcile</button>
+      <a href="/" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

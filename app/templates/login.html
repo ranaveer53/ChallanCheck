@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign in — ChallanCheck{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>Sign in</h1>
+  <p class="muted">Storekeeper / purchase clerk access required to upload, review, or view challan documents.</p>
+
+  {% if not auth_configured %}
+  <div class="alert alert-warning">
+    <strong>Local setup needed:</strong> <code>DEMO_PASSWORD_HASH</code> is not set in <code>.env</code> yet.
+    Run <code>python -m app.security --hash</code> locally, paste the hash into <code>.env</code>, and restart the server.
+  </div>
+  {% endif %}
+
+  <form method="post" action="/login" class="stack">
+    <label>
+      <span>Username</span>
+      <input type="text" name="username" required autocomplete="username" value="{{ username_hint }}">
+    </label>
+    <label>
+      <span>Password</span>
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button type="submit" class="btn btn-primary">Sign in</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,9 +1,10 @@
 # ChallanCheck Progress
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 ## Current Status
-- **Active phase:** Phase 4 complete (live V1 baseline measured on all 50 synthetic cases with `gemini-3.5-flash-lite` — waiting for user to say `next` to start Phase 5!)
+- **Active phase:** Phase 5 complete (FastAPI + Jinja2 web app, SQLAlchemy DB, login/CSRF, upload & side-by-side review screen, `/metrics`, 35 passing tests — waiting for user to say `next` to start Phase 6!)
+- **Live `.env` model:** Switched locally to `gemini-3.8-flash` (pricing ref `$0.75 / $3.75` per 1M tokens through Dec 31, 2026; `$1.50 / $7.50` starting Jan 1, 2027). *Note: saved V1 baseline remains strictly measured on `gemini-3.5-flash-lite`.*
 - **V1 Baseline (synthetic only — caveat in `v1_report.md`):** Qty 100.00%, Name 100.00%, Unit 100.00%, PO Match 100.00%, Discrepancy Recall 100.00%, FPR 0.00%, Avg latency 6,223.8 ms, Est. cost $0.001828/challan (Free Tier bill: $0), 0 JSON/API errors
 - **Discovery engagement type:** `SIMULATED` (fictional persona "Ramesh" at Deccan Precision Works — clearly labelled in `docs/DISCOVERY.md`; resume must say `"simulated customer engagement"`)
 - **Repository:** `https://github.com/ranaveer53/ChallanCheck.git`
@@ -19,7 +20,7 @@ Last updated: 2026-12-26
 - [x] **Phase 2:** Strict Pydantic v2 schemas (`app/schemas/models.py`), deterministic `Decimal` reconciler (`app/services/reconciler.py`), and 20 passing unit tests (`tests/test_reconciler.py`) — zero LLM calls
 - [x] **Phase 3:** 50-case truth-first synthetic eval set (`34 dev / 16 holdout`), varied PNG challans, `evals/manifest.json`, `evals/README.md`, and `tests/test_eval_dataset.py`
 - [x] **Phase 4:** Config, PII masking, `prompts/v1/`, Gemini client, extractor, matcher, `evals/run.py`, 29 passing tests, **and live 50-case V1 baseline (`evals/reports/v1_report.md`, `report.md`)**
-- [ ] **Phase 5:** Database, LLM observability logs, login, upload UI, side-by-side review screen, `/metrics`
+- [x] **Phase 5:** Database (`app/db.py`), security (`app/security.py`), FastAPI + Jinja2 web app (`app/main.py`, templates, CSS), idempotent demo seeder (`app/seed_demo.py`), `/metrics`, and 6 offline `TestClient` tests (`35 passed`)
 - [ ] **Phase 6:** Google Sheets + Gmail OAuth 2.0 integration (drafts only, zero send calls, retries, idempotency)
 - [ ] **Phase 7:** PII masking tests, Dockerfile, GitHub Actions CI, public Render deploy
 - [ ] **Phase 8:** User testing (3+ observed sessions) & `docs/USER_TESTING.md`

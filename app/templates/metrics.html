@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Metrics — ChallanCheck{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Observability &amp; Metrics</h1>
+    <p class="muted">Live database metrics across submissions, human edits, and Gemini API calls (PII masked).</p>
+  </div>
+  <a href="/" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<section class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total Submissions</span>
+    <span class="stat-value">{{ total_subs }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Human Edit Rate</span>
+    <span class="stat-value">{{ "%.1f"|format(human_edit_rate) }}%</span>
+    <span class="small-text muted">{{ edited_subs }} / {{ total_subs }} edited</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Avg LLM Latency</span>
+    <span class="stat-value">{{ "%.0f"|format(avg_latency_ms) }} ms</span>
+    <span class="small-text muted">{{ total_calls }} total calls</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Est. Cost / Challan</span>
+    <span class="stat-value">${{ "%.5f"|format(avg_cost_per_sub) }}</span>
+    <span class="small-text muted">Total ${{ "%.5f"|format(total_cost_usd) }} (paid ref)</span>
+  </div>
+</section>
+
+<section class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">Manual Fallbacks</span>
+    <span class="stat-value">{{ fallback_subs }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">JSON Validation Errors</span>
+    <span class="stat-value">{{ total_json_errors }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">API Errors</span>
+    <span class="stat-value">{{ total_api_errors }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Tokens (In / Out)</span>
+    <span class="stat-value stat-value-sm">{{ total_in_tokens }} / {{ total_out_tokens }}</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Breakdown by Stage, Prompt Version &amp; Model</h2>
+  {% if breakdown %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Stage</th>
+          <th>Prompt</th>
+          <th>Model</th>
+          <th>Calls</th>
+          <th>Avg Latency</th>
+          <th>Total Est. Cost</th>
+          <th>JSON Errors</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in breakdown %}
+        <tr>
+          <td>{{ row.stage }}</td>
+          <td><code>{{ row.prompt_version }}</code></td>
+          <td><code>{{ row.model }}</code></td>
+          <td>{{ row.calls }}</td>
+          <td>{{ "%.1f"|format(row.avg_latency_ms) }} ms</td>
+          <td>${{ "%.6f"|format(row.total_cost_usd) }}</td>
+          <td>{{ row.json_errors }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No LLM calls recorded yet.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Recent LLM Calls (Last 20)</h2>
+  {% if recent_calls %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Sub</th>
+          <th>Stage</th>
+          <th>Prompt</th>
+          <th>Model</th>
+          <th>Latency</th>
+          <th>Tokens</th>
+          <th>Cost</th>
+          <th>Error (masked)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in recent_calls %}
+        <tr>
+          <td>#{{ c.id }}</td>
+          <td>{% if c.submission_id %}<a href="/submissions/{{ c.submission_id }}">#{{ c.submission_id }}</a>{% else %}—{% endif %}</td>
+          <td>{{ c.stage }}</td>
+          <td><code>{{ c.prompt_version }}</code></td>
+          <td><code>{{ c.model }}</code></td>
+          <td>{{ "%.1f"|format(c.latency_ms) }} ms</td>
+          <td>{{ c.input_tokens }} / {{ c.output_tokens }}</td>
+          <td>${{ "%.6f"|format(c.estimated_cost_usd) }}</td>
+          <td class="small-text muted">{{ c.error_message or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No calls recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

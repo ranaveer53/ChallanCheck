@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ChallanCheck{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>GRN Reconciliation Dashboard</h1>
+    <p class="muted">Active model: <code>{{ active_model or 'not set' }}</code> &middot; {{ po_count }} Purchase Order(s) loaded.</p>
+  </div>
+  <a href="/upload" class="btn btn-primary">+ Upload Challan</a>
+</div>
+
+<section class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">Needs Review</span>
+    <span class="stat-value text-warning">{{ counts.get("NEEDS_REVIEW", 0) }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Ready (Human Click)</span>
+    <span class="stat-value text-info">{{ counts.get("READY", 0) }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Approved</span>
+    <span class="stat-value text-success">{{ counts.get("APPROVED", 0) }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Disputed</span>
+    <span class="stat-value text-danger">{{ counts.get("DISPUTED", 0) }}</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Recent Submissions</h2>
+  {% if items %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Status</th>
+          <th>Vendor</th>
+          <th>Challan #</th>
+          <th>PO #</th>
+          <th>Flags</th>
+          <th>Edited</th>
+          <th>File</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        {% set sub = item.row %}
+        <tr>
+          <td>#{{ sub.id }}</td>
+          <td><span class="badge status-{{ sub.status | lower }}">{{ sub.status }}</span></td>
+          <td>{{ sub.vendor or "—" }}</td>
+          <td>{{ sub.challan_no or "—" }}</td>
+          <td>{{ sub.po_number or "Unassigned" }}</td>
+          <td>
+            {% for f in item.flags + item.line_flags %}
+              <span class="badge flag-badge">{{ f }}</span>
+            {% else %}
+              <span class="badge badge-match">MATCH</span>
+            {% endfor %}
+          </td>
+          <td>{% if sub.human_edited %}Yes ({{ sub.edit_count }}){% else %}No{% endif %}</td>
+          <td class="muted">{{ sub.original_filename }}</td>
+          <td><a class="btn btn-secondary btn-sm" href="/submissions/{{ sub.id }}">Review</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No challans uploaded yet. {% if po_count == 0 %}Run <code>python -m app.seed_demo</code> to load fictional demo POs, then {% endif %}<a href="/upload">upload your first challan</a>.</p>
+  {% endif %}
+</section>
+
+{% if pos %}
+<section class="card">
+  <h2>Loaded Purchase Orders ({{ pos | length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>PO Number</th>
+          <th>Vendor</th>
+          <th>PO Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for po in pos %}
+        <tr>
+          <td><code>{{ po.po_number }}</code></td>
+          <td>{{ po.vendor }}</td>
+          <td>{{ po.po_date or "—" }}</td>
+          <td><span class="badge">{{ po.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -163,6 +163,39 @@ A simple running journal so I can explain every decision in an interview.
 - **Measured V1 result (50 synthetic cases — 34 dev / 16 holdout):** Qty 100.00%, Name 100.00%, Unit 100.00%, PO Match 100.00%, Discrepancy Recall 100.00%, FPR 0.00%, Avg Latency **6,223.8 ms** (5.2s dev / 8.3s holdout), Est. Cost **$0.001828/challan** (119,227 in / 22,245 out tokens; $0 Free Tier bill), 0 JSON/API errors.
 - **Honest interpretation:** A 100% synthetic baseline proves the pipeline works end-to-end, NOT that real warehouse photos are solved. We still need real printed + handwritten phone photos (and/or harder stress traps) to expose real failure modes for V2!
 
+---
+
+## Phase 5 — Web App, Database, Login/CSRF, Side-by-Side Review & `/metrics`
+
+### What we built
+- `requirements.txt` — pinned Python 3.10-compatible packages (`fastapi==0.162.5`, `uvicorn==0.54.0`, `sqlalchemy==2.0.59`, `jinja2==3.1.6`, `python-multipart==0.0.32`, `httpx==0.29.0`). Hit and fixed Python 3.10 compatibility check (`python-multipart==0.0.37` required `>=3.11`, pinned to `0.0.32`).
+- `app/config.py` — extended `Settings` with `secret_key`, `database_url`, `upload_dir`, `max_upload_mb`, `demo_username`, `demo_password_hash`, and `prompt_version`. In production (`APP_ENV=production`), `require_auth_ready()` refuses placeholder/short `SECRET_KEY` or missing `DEMO_PASSWORD_HASH`.
+- `app/db.py` — SQLAlchemy 2.0 models (`PurchaseOrderRow`, `ChallanSubmission`, `LLMCallLog`, `AuditEvent`), Render `postgres://` URL normalizer, idempotent `upsert_po`, PII-masked logging helpers, cumulative PO quantity update on human approval, and duplicate fingerprint lookup.
+- `app/security.py` — zero extra crypto deps: salted `scrypt` password hashing + constant-time `hmac.compare_digest`, HMAC-SHA256 signed `HttpOnly` / `SameSite=Lax` (`Secure` in prod) session cookie, per-session CSRF token, strict upload validation (extension, MIME, magic bytes for PNG/JPEG/PDF, size limit), UUID storage filenames, path-traversal guard, and `python -m app.security --hash` CLI helper.
+- `app/main.py` — single-codebase FastAPI + Jinja2 monolith with `/login`, `/logout`, `/`, `/upload`, authenticated-only `/files/{id}`, side-by-side `/submissions/{id}`, `/submissions/{id}/reconcile` (pure Python, zero LLM calls, marks `human_edited=True`), `/submissions/{id}/approve` (explicit human click, locks approved GRN against double-counting), `/submissions/{id}/dispute`, `/metrics`, `/healthz`, and security headers (`nosniff`, `SAMEORIGIN`, `same-origin`).
+- `app/templates/{base,login,dashboard,upload,review,metrics}.html` & `app/static/style.css` — clean offline-friendly HTML/CSS (zero external CDN dependency) with 3-column side-by-side review.
+- `app/seed_demo.py` — idempotent script loading fictional POs from `evals/cases/`.
+- `tests/test_web_app.py` — 6 offline `TestClient` tests covering password hashing/path traversal, prod secret guard, auth redirects & cookie flags, CSRF `403`, bad/fake/oversized upload rejection, full upload→match→reconcile→duplicate→edit→approve→dispute→`/metrics` flow, and idempotent seeding (`35 passed in 3.05s`).
+
+### Why we did it this way
+- **No public `/uploads` static mount:** Serving files through `/files/{id}` after session validation guarantees unauthenticated users can never download vendor challans.
+- **No auto-approval & no double-counting:** Clean uploads land in `READY` (not `APPROVED`). Open flags or duplicates require explicit acknowledgement, and approving an already-approved GRN is blocked so PO `already_received_qty` is never added twice.
+- **Real bug caught by tests (duplicate poisoning):** When submission #1 was uploaded, then #2 (a duplicate of #1) was uploaded and marked `DISPUTED`, editing #1 caused `get_existing_fingerprints` to match #1 against #2 and wrongly mark #1 as a duplicate! Fixed `get_existing_fingerprints` to ignore `DISPUTED` rows and only compare against earlier (`id < before_submission_id`) or already-`APPROVED` submissions during re-reconciliation.
+
+### Alternatives considered
+1. **Separate React SPA + API deployment:** Adds CORS, build pipeline, and two hosting services — overkill for a single storekeeper role. Server-rendered FastAPI + Jinja2 keeps one codebase and one Docker deployment.
+2. **Adding `passlib` / `bcrypt` / `itsdangerous`:** Extra dependencies with occasional Python/binary wheel issues; Python stdlib `hashlib.scrypt` + `hmac` + `secrets` gives strong cryptography with zero extra installs.
+3. **Allowing `StaticFiles` on `./uploads`:** Leaks uploaded documents to anyone who guesses a URL. Authenticated `FileResponse` with UUID filenames and `safe_resolve_upload()` closes both URL guessing and path traversal.
+
+### 3 likely interview questions (with answers)
+1. **Why do you validate uploaded files by magic bytes instead of just trusting the filename or `Content-Type` header?**
+   *Answer:* Both filename extensions and `Content-Type` headers are controlled by the client and trivial to spoof (e.g. renaming an HTML/JS file to `evil.png`). Checking the first bytes (`\x89PNG\r\n\x1a\n`, `\xff\xd8\xff`, `%PDF-`) alongside extension, MIME match, and size limit blocks disguised payloads before saving them to disk.
+2. **Why does clicking "Save Edits & Re-reconcile" not call Gemini again?**
+   *Answer:* Once the human corrects extracted text, qty, unit, or PO line mapping, re-running reconciliation is 100% deterministic Python (`reconcile_challan` with `Decimal` arithmetic). Calling the LLM again would waste latency and cost and risk re-introducing the mistake the human just fixed.
+3. **How do you prevent double-counting a PO quantity if a user double-clicks "Approve GRN" or uploads the same challan twice?**
+   *Answer:* Two guards: duplicate detection checks both SHA-256 file hash and normalized `(vendor, challan_no)` against prior non-disputed/approved submissions (flagging `DUPLICATE_CHALLAN`), and the approve handler refuses to re-approve any submission already in `APPROVED` status while updating PO received quantities inside the same database transaction.
+
+
 
 
 

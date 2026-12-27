@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ChallanCheck{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">ChallanCheck</a>
+      {% if session %}
+      <nav class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/upload">Upload Challan</a>
+        <a href="/metrics">Metrics</a>
+      </nav>
+      <div class="user-bar">
+        <span class="user-chip">{{ session.username }}</span>
+        <form method="post" action="/logout" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <button type="submit" class="btn btn-secondary btn-sm">Sign out</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="{% block main_class %}container{% endblock %}">
+    {% if msg %}
+      <div class="alert alert-success">{{ msg }}</div>
+    {% endif %}
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>ChallanCheck — Human-in-the-loop GRN vs. PO Reconciliation</span>
+      <span>Synthetic / anonymised documents only on Free Tier</span>
+    </div>
+  </footer>
+</body>
+</html>

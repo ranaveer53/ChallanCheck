@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+{% block title %}Review #{{ submission.id }} — ChallanCheck{% endblock %}
+{% block main_class %}container-wide{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>
+      Submission #{{ submission.id }}
+      <span class="badge status-{{ submission.status | lower }}">{{ submission.status }}</span>
+      {% if submission.used_manual_fallback %}<span class="badge flag-badge">MANUAL_FALLBACK</span>{% endif %}
+      {% if submission.human_edited %}<span class="badge badge-info">HUMAN_EDITED ({{ submission.edit_count }})</span>{% endif %}
+    </h1>
+    <p class="muted">
+      File: {{ submission.original_filename }} &middot;
+      Prompt: <code>{{ submission.prompt_version }}</code> &middot;
+      SHA-256: <code>{{ submission.file_hash[:12] }}...</code>
+      {% if submission.reviewed_by %} &middot; Reviewed by <strong>{{ submission.reviewed_by }}</strong>{% endif %}
+    </p>
+  </div>
+  <a href="/" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+{% if recon.document_flags or recon.document_reasons %}
+<section class="alert alert-warning">
+  <strong>Document Flags:</strong>
+  {% for flag in recon.document_flags %}
+    <span class="badge flag-badge">{{ flag.value }}</span>
+  {% endfor %}
+  {% if recon.document_reasons %}
+  <ul class="tight-list">
+    {% for reason in recon.document_reasons %}
+      <li>{{ reason }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endif %}
+
+<div class="review-grid">
+  <!-- Column 1: Original Document -->
+  <section class="card preview-panel">
+    <h2>1. Original Document</h2>
+    {% if submission.mime_type == "application/pdf" %}
+      <object data="/files/{{ submission.id }}" type="application/pdf" class="pdf-preview">
+        <p><a href="/files/{{ submission.id }}" target="_blank" rel="noopener">Open PDF in new tab</a></p>
+      </object>
+    {% else %}
+      <img src="/files/{{ submission.id }}" alt="Uploaded challan {{ submission.original_filename }}" class="image-preview">
+    {% endif %}
+    <p class="muted small-text"><a href="/files/{{ submission.id }}" target="_blank" rel="noopener">Open full file</a> (authenticated)</p>
+  </section>
+
+  <!-- Column 2: Editable Extracted Data -->
+  <section class="card">
+    <h2>2. Extracted Data (Editable)</h2>
+    {% set locked = submission.status == "APPROVED" %}
+    <form method="post" action="/submissions/{{ submission.id }}/reconcile" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+
+      <div class="form-row">
+        <label>
+          <span>Vendor</span>
+          <input type="text" name="vendor" value="{{ challan.vendor or '' }}" {% if locked %}disabled{% endif %}>
+        </label>
+        <label>
+          <span>Challan #</span>
+          <input type="text" name="challan_no" value="{{ challan.challan_no or '' }}" {% if locked %}disabled{% endif %}>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>
+          <span>Challan Date</span>
+          <input type="text" name="challan_date" placeholder="YYYY-MM-DD" value="{{ challan.challan_date.isoformat() if challan.challan_date else '' }}" {% if locked %}disabled{% endif %}>
+        </label>
+        <label>
+          <span>PO Ref on Challan</span>
+          <input type="text" name="po_ref" value="{{ challan.po_ref or '' }}" {% if locked %}disabled{% endif %}>
+        </label>
+      </div>
+
+      <label>
+        <span>Matched Purchase Order</span>
+        <select name="po_number" {% if locked %}disabled{% endif %}>
+          <option value="">— Select Purchase Order —</option>
+          {% for po in pos %}
+          <option value="{{ po.po_number }}" {% if submission.po_number == po.po_number %}selected{% endif %}>
+            {{ po.po_number }} — {{ po.vendor }}
+          </option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>Handwritten / Document Notes</span>
+        <textarea name="handwritten_notes" rows="2" {% if locked %}disabled{% endif %}>{{ challan.handwritten_notes or '' }}</textarea>
+      </label>
+
+      <h3>Line Items</h3>
+      <div class="edit-lines">
+        {% for line in challan.line_items %}
+        {% set lm = matches_by_idx.get(line.line_index) %}
+        <div class="line-editor">
+          <input type="hidden" name="line_orig_index" value="{{ line.line_index }}">
+          <div class="form-row">
+            <label>
+              <span>Item Name</span>
+              <input type="text" name="line_name" value="{{ line.name or '' }}" {% if locked %}disabled{% endif %}>
+            </label>
+            <label>
+              <span>PO Line Match</span>
+              <select name="line_po_line_id" {% if locked %}disabled{% endif %}>
+                <option value="">No match (unordered)</option>
+                {% if selected_po %}
+                  {% for pl in selected_po.lines %}
+                  <option value="{{ pl.line_id }}" {% if lm and lm.po_line_id == pl.line_id %}selected{% endif %}>
+                    {{ pl.line_id }}: {{ pl.item_name }} ({{ pl.ordered_qty | fmt_dec }} {{ pl.unit }})
+                  </option>
+                  {% endfor %}
+                {% endif %}
+              </select>
+            </label>
+          </div>
+          <div class="form-row-3">
+            <label>
+              <span>Qty</span>
+              <input type="text" name="line_qty" value="{{ line.qty | fmt_dec }}" {% if locked %}disabled{% endif %}>
+            </label>
+            <label>
+              <span>Unit</span>
+              <input type="text" name="line_unit" value="{{ line.unit or '' }}" {% if locked %}disabled{% endif %}>
+            </label>
+            <label>
+              <span>Notes / Damage</span>
+              <input type="text" name="line_notes" value="{{ line.notes or '' }}" {% if locked %}disabled{% endif %}>
+            </label>
+          </div>
+          <div class="small-text muted">
+            Extract conf: {{ "%.2f"|format(line.extraction_confidence) }}
+            {% if lm %} &middot; Match conf: {{ "%.2f"|format(lm.match_confidence) }} &middot; {{ lm.reason }}{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+
+        {% if not locked %}
+        <div class="line-editor line-editor-new">
+          <input type="hidden" name="line_orig_index" value="">
+          <div class="small-text muted"><strong>Add missing line (optional)</strong></div>
+          <div class="form-row">
+            <label>
+              <span>Item Name</span>
+              <input type="text" name="line_name" placeholder="Leave blank to skip">
+            </label>
+            <label>
+              <span>PO Line Match</span>
+              <select name="line_po_line_id">
+                <option value="">No match (unordered)</option>
+                {% if selected_po %}
+                  {% for pl in selected_po.lines %}
+                  <option value="{{ pl.line_id }}">{{ pl.line_id }}: {{ pl.item_name }} ({{ pl.ordered_qty | fmt_dec }} {{ pl.unit }})</option>
+                  {% endfor %}
+                {% endif %}
+              </select>
+            </label>
+          </div>
+          <div class="form-row-3">
+            <label>
+              <span>Qty</span>
+              <input type="text" name="line_qty" placeholder="e.g. 10">
+            </label>
+            <label>
+              <span>Unit</span>
+              <input type="text" name="line_unit" placeholder="pcs / kg">
+            </label>
+            <label>
+              <span>Notes / Damage</span>
+              <input type="text" name="line_notes" placeholder="e.g. 2 damaged">
+            </label>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if not locked %}
+      <button type="submit" class="btn btn-secondary">Save Edits &amp; Re-reconcile</button>
+      {% endif %}
+    </form>
+  </section>
+
+  <!-- Column 3: Difference Table & Human Actions -->
+  <section class="card">
+    <h2>3. Difference Table</h2>
+    {% if recon.line_diffs %}
+    <div class="table-wrap">
+      <table class="diff-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Rem. / Ord.</th>
+            <th>Received</th>
+            <th>Delta</th>
+            <th>Flags &amp; Reasons</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in recon.line_diffs %}
+          <tr class="{% if d.needs_review %}row-flag{% endif %}">
+            <td>
+              <strong>{{ d.po_item_name or d.challan_item_name or "—" }}</strong>
+              {% if d.po_line_id %}<div class="small-text muted">{{ d.po_line_id }}</div>{% endif %}
+              {% if d.challan_item_name and d.po_item_name and d.challan_item_name != d.po_item_name %}
+                <div class="small-text muted">DC: {{ d.challan_item_name }}</div>
+              {% endif %}
+            </td>
+            <td>
+              {% if d.remaining_before_qty is not none %}
+                {{ d.remaining_before_qty | fmt_dec }} / {{ d.ordered_qty | fmt_dec }} {{ d.unit or '' }}
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if d.received_qty is not none %}
+                {{ d.received_qty | fmt_dec }} {{ d.unit or '' }}
+                {% if d.received_raw_unit and d.received_raw_unit != d.unit %}
+                  <div class="small-text muted">({{ d.received_raw_qty | fmt_dec }} {{ d.received_raw_unit }})</div>
+                {% endif %}
+              {% elif d.received_raw_qty is not none %}
+                {{ d.received_raw_qty | fmt_dec }} {{ d.received_raw_unit or '' }}
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if d.delta_qty is not none %}
+                {% if d.delta_qty > 0 %}+{% endif %}{{ d.delta_qty | fmt_dec }}
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% for f in d.flags %}
+                <span class="badge {% if f.value == 'MATCH' %}badge-match{% else %}flag-badge{% endif %}">{{ f.value }}</span>
+              {% endfor %}
+              {% if d.reasons %}
+              <ul class="tight-list small-text">
+                {% for r in d.reasons %}<li>{{ r }}</li>{% endfor %}
+              </ul>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="muted">No line differences yet. Select a Purchase Order and click <strong>Save Edits &amp; Re-reconcile</strong>.</p>
+    {% endif %}
+
+    <hr class="divider">
+    <h3>Human Decision</h3>
+    {% if submission.status == "APPROVED" %}
+      <div class="alert alert-success">
+        Approved by <strong>{{ submission.reviewed_by }}</strong>
+        {% if submission.review_note %}<div class="small-text">Note: {{ submission.review_note }}</div>{% endif %}
+      </div>
+    {% else %}
+      <form method="post" action="/submissions/{{ submission.id }}/approve" class="stack decision-form">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <label>
+          <span>Reviewer note (optional)</span>
+          <input type="text" name="review_note" value="{{ submission.review_note or '' }}" placeholder="Optional approval or dispute note">
+        </label>
+        {% if recon.overall_needs_review or recon.is_duplicate or submission.used_manual_fallback %}
+        <label class="checkbox-label">
+          <input type="checkbox" name="acknowledge_warnings" value="yes">
+          <span>I reviewed the open flags / warnings above and confirm approving this GRN.</span>
+        </label>
+        {% endif %}
+        <div class="actions">
+          <button type="submit" class="btn btn-success">Approve GRN</button>
+          <button type="submit" formaction="/submissions/{{ submission.id }}/dispute" class="btn btn-danger">Draft Vendor Dispute</button>
+        </div>
+      </form>
+      <p class="small-text muted">Nothing is written to Google Sheets or Gmail Drafts without your explicit click (wired in Phase 6; Gmail never auto-sends).</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="review-bottom-grid">
+  <section class="card">
+    <h3>LLM Call Log ({{ llm_calls | length }})</h3>
+    {% if llm_calls %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>Prompt</th>
+            <th>Model</th>
+            <th>Latency</th>
+            <th>Tokens (in/out)</th>
+            <th>Est. Cost</th>
+            <th>JSON Err</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in llm_calls %}
+          <tr>
+            <td>{{ c.stage }}</td>
+            <td><code>{{ c.prompt_version }}</code></td>
+            <td><code>{{ c.model }}</code></td>
+            <td>{{ "%.1f"|format(c.latency_ms) }} ms</td>
+            <td>{{ c.input_tokens }} / {{ c.output_tokens }}</td>
+            <td>${{ "%.6f"|format(c.estimated_cost_usd) }}</td>
+            <td>{{ c.json_validation_errors }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="muted small-text">No LLM calls logged for this submission.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>Audit Trail ({{ audit_events | length }})</h3>
+    {% if audit_events %}
+    <ul class="audit-list">
+      {% for ev in audit_events %}
+      <li>
+        <span class="badge">{{ ev.action }}</span>
+        <strong>{{ ev.actor }}</strong>
+        <span class="muted small-text">{{ ev.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</span>
+        {% if ev.details %}<div class="small-text muted">{{ ev.details }}</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="muted small-text">No audit events recorded.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
