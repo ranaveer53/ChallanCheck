@@ -50,9 +50,27 @@ class Settings:
     demo_password_hash: str = ""
     prompt_version: str = "v1"
 
+    # Phase 6 Google Sheets & Gmail OAuth 2.0 settings (direct SDKs, Drafts only)
+    google_client_secrets_file: Path = ROOT_DIR / "credentials.json"
+    google_token_file: Path = ROOT_DIR / "token.json"
+    google_token_json: str = ""
+    google_sheets_spreadsheet_id: str = ""
+    google_sheet_po_tab: str = "PO Tracker"
+    google_sheet_grn_tab: str = "GRN Log"
+    google_sheet_exceptions_tab: str = "Exceptions"
+
     @property
     def is_production(self) -> bool:
         return self.app_env.strip().lower() in {"prod", "production"}
+
+    @property
+    def google_sheets_configured(self) -> bool:
+        has_token = bool(self.google_token_json.strip()) or self.google_token_file.exists()
+        return has_token and not _is_placeholder(self.google_sheets_spreadsheet_id)
+
+    @property
+    def google_gmail_configured(self) -> bool:
+        return bool(self.google_token_json.strip()) or self.google_token_file.exists()
 
     @property
     def max_upload_bytes(self) -> int:
@@ -114,6 +132,20 @@ def load_settings(env_path: Path | None = None) -> Settings:
     if _is_placeholder(raw_password_hash):
         raw_password_hash = ""
 
+    raw_client_secrets = os.getenv("GOOGLE_CLIENT_SECRETS_FILE", "credentials.json").strip() or "credentials.json"
+    client_secrets_path = Path(raw_client_secrets)
+    if not client_secrets_path.is_absolute():
+        client_secrets_path = (ROOT_DIR / client_secrets_path).resolve()
+
+    raw_token_file = os.getenv("GOOGLE_TOKEN_FILE", "token.json").strip() or "token.json"
+    token_file_path = Path(raw_token_file)
+    if not token_file_path.is_absolute():
+        token_file_path = (ROOT_DIR / token_file_path).resolve()
+
+    raw_spreadsheet_id = os.getenv("GOOGLE_SHEETS_SPREADSHEET_ID", "").strip()
+    if _is_placeholder(raw_spreadsheet_id):
+        raw_spreadsheet_id = ""
+
     return Settings(
         app_env=app_env,
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
@@ -131,4 +163,11 @@ def load_settings(env_path: Path | None = None) -> Settings:
         demo_username=os.getenv("DEMO_USERNAME", "demo_storekeeper").strip() or "demo_storekeeper",
         demo_password_hash=raw_password_hash,
         prompt_version=os.getenv("PROMPT_VERSION", "v1").strip() or "v1",
+        google_client_secrets_file=client_secrets_path,
+        google_token_file=token_file_path,
+        google_token_json=os.getenv("GOOGLE_TOKEN_JSON", "").strip(),
+        google_sheets_spreadsheet_id=raw_spreadsheet_id,
+        google_sheet_po_tab=os.getenv("GOOGLE_SHEET_PO_TAB", "PO Tracker").strip() or "PO Tracker",
+        google_sheet_grn_tab=os.getenv("GOOGLE_SHEET_GRN_TAB", "GRN Log").strip() or "GRN Log",
+        google_sheet_exceptions_tab=os.getenv("GOOGLE_SHEET_EXCEPTIONS_TAB", "Exceptions").strip() or "Exceptions",
     )

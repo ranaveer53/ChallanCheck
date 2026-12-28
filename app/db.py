@@ -98,6 +98,13 @@ class ChallanSubmission(Base):
     reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     review_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
+    # Phase 6 Google Sheets & Gmail Drafts sync state (idempotency tracking)
+    vendor_email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    sheets_synced_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    sheets_sync_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    gmail_draft_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    gmail_draft_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
     prompt_version: Mapped[str] = mapped_column(String(32), default="v1", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
@@ -167,6 +174,29 @@ def create_db_engine(database_url: str) -> Engine:
 
 def init_db(engine: Engine) -> None:
     Base.metadata.create_all(bind=engine)
+    _ensure_phase6_columns(engine)
+
+
+def _ensure_phase6_columns(engine: Engine) -> None:
+    """Safely add Phase 6 sync columns to pre-existing SQLite/Postgres tables."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    if "challan_submissions" not in inspector.get_table_names():
+        return
+    existing = {col["name"] for col in inspector.get_columns("challan_submissions")}
+    additions = [
+        ("vendor_email", "VARCHAR(255)"),
+        ("sheets_synced_at", "DATETIME"),
+        ("sheets_sync_error", "TEXT"),
+        ("gmail_draft_id", "VARCHAR(128)"),
+        ("gmail_draft_error", "TEXT"),
+    ]
+    with engine.begin() as conn:
+        for col_name, col_type in additions:
+            if col_name not in existing:
+                sql_type = "TIMESTAMP WITH TIME ZONE" if (col_type == "DATETIME" and engine.dialect.name == "postgresql") else col_type
+                conn.execute(text(f"ALTER TABLE challan_submissions ADD COLUMN {col_name} {sql_type}"))
 
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:

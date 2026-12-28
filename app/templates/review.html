@@ -265,6 +265,10 @@
           <span>Reviewer note (optional)</span>
           <input type="text" name="review_note" value="{{ submission.review_note or '' }}" placeholder="Optional approval or dispute note">
         </label>
+        <label>
+          <span>Vendor email (optional — for Gmail Draft)</span>
+          <input type="text" name="vendor_email" value="{{ submission.vendor_email or '' }}" placeholder="vendor@example.com">
+        </label>
         {% if recon.overall_needs_review or recon.is_duplicate or submission.used_manual_fallback %}
         <label class="checkbox-label">
           <input type="checkbox" name="acknowledge_warnings" value="yes">
@@ -276,7 +280,23 @@
           <button type="submit" formaction="/submissions/{{ submission.id }}/dispute" class="btn btn-danger">Draft Vendor Dispute</button>
         </div>
       </form>
-      <p class="small-text muted">Nothing is written to Google Sheets or Gmail Drafts without your explicit click (wired in Phase 6; Gmail never auto-sends).</p>
+      <p class="small-text muted">Nothing is written to Google Sheets or Gmail Drafts without your explicit click. Gmail drafts are <strong>never</strong> auto-sent.</p>
+    {% endif %}
+
+    {% if submission.status in ["APPROVED", "DISPUTED"] %}
+    <div class="line-editor">
+      <div class="small-text">
+        <strong>Google Sync Status:</strong><br>
+        Sheets: {% if submission.sheets_synced_at %}<span class="text-success">Synced ({{ submission.sheets_synced_at.strftime("%Y-%m-%d %H:%M UTC") }})</span>{% elif submission.sheets_sync_error %}<span class="text-danger">Error: {{ submission.sheets_sync_error }}</span>{% else %}<span class="muted">Not synced yet</span>{% endif %}<br>
+        {% if submission.status == "DISPUTED" %}
+        Gmail Draft: {% if submission.gmail_draft_id %}<code>{{ submission.gmail_draft_id }}</code> (Draft only){% elif submission.gmail_draft_error %}<span class="text-danger">Error: {{ submission.gmail_draft_error }}</span>{% else %}<span class="muted">Not created yet</span>{% endif %}
+        {% endif %}
+      </div>
+      <form method="post" action="/submissions/{{ submission.id }}/retry-sync" style="margin-top: 0.5rem;">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <button type="submit" class="btn btn-secondary btn-sm">Retry Sheets / Draft Sync</button>
+      </form>
+    </div>
     {% endif %}
   </section>
 </div>

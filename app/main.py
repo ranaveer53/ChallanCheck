@@ -55,9 +55,12 @@ from app.security import (
 )
 from app.services.extractor import extract_challan
 from app.services.gemini_client import GeminiClient, LLMGenerator
+from app.services.gmail_drafts import create_dispute_draft
+from app.services.google_auth import GoogleIntegrationError
 from app.services.matcher import match_challan_lines
 from app.services.pii import mask_pii_text
 from app.services.reconciler import reconcile_challan
+from app.services.sheets_sync import sync_purchase_orders_from_sheet, sync_submission_to_sheets
 
 APP_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = APP_DIR / "templates"
@@ -146,6 +149,8 @@ def _redirect_with_message(url: str, msg: Optional[str] = None, error: Optional[
 def create_app(
     settings: Optional[Settings] = None,
     llm_client_factory: Optional[Callable[[Settings], LLMGenerator]] = None,
+    sheets_service_factory: Optional[Callable[[Settings], object]] = None,
+    gmail_service_factory: Optional[Callable[[Settings], object]] = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or load_settings()
@@ -156,6 +161,18 @@ def create_app(
     init_db(engine)
     session_factory: sessionmaker[Session] = make_session_factory(engine)
     client_factory: Callable[[Settings], LLMGenerator] = llm_client_factory or GeminiClient
+
+    def _sheets_configured() -> bool:
+        return sheets_service_factory is not None or cfg.google_sheets_configured
+
+    def _gmail_configured() -> bool:
+        return gmail_service_factory is not None or cfg.google_gmail_configured
+
+    def _build_sheets():
+        return sheets_service_factory(cfg) if sheets_service_factory is not None else None
+
+    def _build_gmail():
+        return gmail_service_factory(cfg) if gmail_service_factory is not None else None
 
     app = FastAPI(title="ChallanCheck", docs_url=None, redoc_url=None)
     app.state.settings = cfg
@@ -324,8 +341,49 @@ def create_app(
                 "msg": msg,
                 "error": error,
                 "active_model": cfg.gemini_model,
+                "sheets_configured": _sheets_configured(),
+                "po_tab_name": cfg.google_sheet_po_tab,
             },
         )
+
+    @app.post("/pos/sync")
+    def sync_pos_route(
+        request: Request,
+        csrf_token: str = Form(""),
+        db: Session = Depends(get_db),
+    ):
+        session_data = _get_session_data(request, cfg)
+        if session_data is None:
+            return RedirectResponse(url="/login", status_code=status.HTTP_303_SEE_OTHER)
+        _require_csrf(session_data, csrf_token)
+
+        if not _sheets_configured():
+            return _redirect_with_message(
+                "/",
+                error=(
+                    "Google Sheets is not connected yet. Set GOOGLE_SHEETS_SPREADSHEET_ID in .env "
+                    "and run `python -m app.services.google_auth --login`."
+                ),
+            )
+        try:
+            count = sync_purchase_orders_from_sheet(db, cfg, sheets_service=_build_sheets())
+            log_audit(
+                db,
+                actor=session_data.username,
+                action="SYNC_POS",
+                details=f"Synced {count} PO(s) from '{cfg.google_sheet_po_tab}'",
+            )
+            db.commit()
+            return _redirect_with_message("/", msg=f"Synced {count} Purchase Order(s) from '{cfg.google_sheet_po_tab}'.")
+        except (GoogleIntegrationError, ValueError) as exc:
+            log_audit(
+                db,
+                actor=session_data.username,
+                action="SYNC_POS_FAIL",
+                details=mask_pii_text(str(exc)),
+            )
+            db.commit()
+            return _redirect_with_message("/", error=str(exc))
 
     @app.get("/upload", response_class=HTMLResponse)
     def upload_page(
@@ -807,9 +865,50 @@ def create_app(
         )
         db.commit()
 
+        # Sync approved GRN to Google Sheets only after human click & DB commit.
+        sheets_note = " (Google Sheets not configured yet — saved locally in DB.)"
+        if _sheets_configured():
+            try:
+                res = sync_submission_to_sheets(
+                    submission,
+                    recon,
+                    cfg,
+                    include_grn_log=True,
+                    sheets_service=_build_sheets(),
+                )
+                submission.sheets_synced_at = utcnow()
+                submission.sheets_sync_error = None
+                log_audit(
+                    db,
+                    actor=session_data.username,
+                    action="SHEETS_SYNC_OK",
+                    details=f"grn={res.grn_rows_appended}, exceptions={res.exception_rows_appended}, skipped={res.skipped_duplicates}",
+                    submission_id=submission.id,
+                )
+                db.commit()
+                sheets_note = (
+                    f" Synced to Google Sheets (GRN: +{res.grn_rows_appended}, "
+                    f"Exceptions: +{res.exception_rows_appended}, skipped dupes: {res.skipped_duplicates})."
+                )
+            except GoogleIntegrationError as exc:
+                safe_err = mask_pii_text(str(exc))[:500]
+                submission.sheets_sync_error = safe_err
+                log_audit(
+                    db,
+                    actor=session_data.username,
+                    action="SHEETS_SYNC_FAIL",
+                    details=safe_err,
+                    submission_id=submission.id,
+                )
+                db.commit()
+                return _redirect_with_message(
+                    f"/submissions/{submission.id}",
+                    error=f"GRN approved locally, but Google Sheets sync failed (click Retry): {safe_err}",
+                )
+
         return _redirect_with_message(
             f"/submissions/{submission.id}",
-            msg="GRN approved and PO received quantities updated. (Google Sheets sync will wire in Phase 6.)",
+            msg=f"GRN approved and PO received quantities updated.{sheets_note}",
         )
 
     @app.post("/submissions/{submission_id}/dispute")
@@ -818,6 +917,7 @@ def create_app(
         request: Request,
         csrf_token: str = Form(""),
         review_note: str = Form(""),
+        vendor_email: str = Form(""),
         db: Session = Depends(get_db),
     ):
         session_data = _get_session_data(request, cfg)
@@ -838,7 +938,10 @@ def create_app(
         submission.reviewed_by = session_data.username
         submission.reviewed_at = utcnow()
         submission.review_note = mask_pii_text(review_note.strip()) or "Vendor discrepancy flagged for draft email."
+        if vendor_email.strip():
+            submission.vendor_email = vendor_email.strip()[:255]
 
+        recon = submission.get_reconciliation()
         log_audit(
             db,
             actor=session_data.username,
@@ -848,10 +951,133 @@ def create_app(
         )
         db.commit()
 
+        notes: list[str] = ["Marked as Disputed."]
+        errors: list[str] = []
+
+        if _gmail_configured():
+            try:
+                draft_id = create_dispute_draft(
+                    submission,
+                    recon,
+                    cfg,
+                    gmail_service=_build_gmail(),
+                )
+                submission.gmail_draft_id = draft_id
+                submission.gmail_draft_error = None
+                log_audit(
+                    db,
+                    actor=session_data.username,
+                    action="GMAIL_DRAFT_OK",
+                    details=f"draft_id={draft_id} (draft only, never auto-sent)",
+                    submission_id=submission.id,
+                )
+                db.commit()
+                notes.append(f"Created Gmail draft {draft_id} (never auto-sent).")
+            except GoogleIntegrationError as exc:
+                safe_err = mask_pii_text(str(exc))[:500]
+                submission.gmail_draft_error = safe_err
+                db.commit()
+                errors.append(f"Gmail draft failed: {safe_err}")
+        else:
+            notes.append("Gmail OAuth not configured yet — connect in Phase 6 setup to create drafts.")
+
+        if _sheets_configured():
+            try:
+                res = sync_submission_to_sheets(
+                    submission,
+                    recon,
+                    cfg,
+                    include_grn_log=False,
+                    sheets_service=_build_sheets(),
+                )
+                submission.sheets_synced_at = utcnow()
+                submission.sheets_sync_error = None
+                db.commit()
+                notes.append(f"Exceptions synced (+{res.exception_rows_appended}, skipped dupes: {res.skipped_duplicates}).")
+            except GoogleIntegrationError as exc:
+                safe_err = mask_pii_text(str(exc))[:500]
+                submission.sheets_sync_error = safe_err
+                db.commit()
+                errors.append(f"Sheets Exceptions sync failed: {safe_err}")
+
+        if errors:
+            return _redirect_with_message(
+                f"/submissions/{submission.id}",
+                error=" ".join(notes + errors),
+            )
         return _redirect_with_message(
             f"/submissions/{submission.id}",
-            msg="Marked as Disputed for vendor draft email. (Gmail Drafts only will wire in Phase 6 — never auto-sent.)",
+            msg=" ".join(notes),
         )
+
+    @app.post("/submissions/{submission_id}/retry-sync")
+    def retry_sync_submission(
+        submission_id: int,
+        request: Request,
+        csrf_token: str = Form(""),
+        db: Session = Depends(get_db),
+    ):
+        session_data = _get_session_data(request, cfg)
+        if session_data is None:
+            return RedirectResponse(url="/login", status_code=status.HTTP_303_SEE_OTHER)
+        _require_csrf(session_data, csrf_token)
+
+        submission = db.get(ChallanSubmission, submission_id)
+        if submission is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found.")
+        if submission.status not in {"APPROVED", "DISPUTED"}:
+            return _redirect_with_message(
+                f"/submissions/{submission.id}",
+                error="Only Approved or Disputed submissions can be synced externally.",
+            )
+
+        recon = submission.get_reconciliation()
+        msgs: list[str] = []
+        errs: list[str] = []
+
+        if submission.status == "DISPUTED" and _gmail_configured():
+            try:
+                draft_id = create_dispute_draft(
+                    submission,
+                    recon,
+                    cfg,
+                    gmail_service=_build_gmail(),
+                )
+                submission.gmail_draft_id = draft_id
+                submission.gmail_draft_error = None
+                msgs.append(f"Gmail draft ready: {draft_id}.")
+            except GoogleIntegrationError as exc:
+                submission.gmail_draft_error = mask_pii_text(str(exc))[:500]
+                errs.append(f"Gmail draft failed: {submission.gmail_draft_error}")
+
+        if _sheets_configured():
+            try:
+                res = sync_submission_to_sheets(
+                    submission,
+                    recon,
+                    cfg,
+                    include_grn_log=(submission.status == "APPROVED"),
+                    sheets_service=_build_sheets(),
+                )
+                submission.sheets_synced_at = utcnow()
+                submission.sheets_sync_error = None
+                msgs.append(
+                    f"Sheets synced (GRN: +{res.grn_rows_appended}, "
+                    f"Exceptions: +{res.exception_rows_appended}, skipped dupes: {res.skipped_duplicates})."
+                )
+            except GoogleIntegrationError as exc:
+                submission.sheets_sync_error = mask_pii_text(str(exc))[:500]
+                errs.append(f"Sheets sync failed: {submission.sheets_sync_error}")
+
+        db.commit()
+        if not msgs and not errs:
+            return _redirect_with_message(
+                f"/submissions/{submission.id}",
+                error="Google Sheets / Gmail OAuth not configured yet.",
+            )
+        if errs:
+            return _redirect_with_message(f"/submissions/{submission.id}", error=" ".join(msgs + errs))
+        return _redirect_with_message(f"/submissions/{submission.id}", msg=" ".join(msgs))
 
     @app.get("/metrics", response_class=HTMLResponse)
     def metrics_page(request: Request, db: Session = Depends(get_db)):

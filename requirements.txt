@@ -14,3 +14,7 @@ sqlalchemy==2.0.59
 jinja2==3.1.6
 python-multipart==0.0.32
 httpx==0.29.0
+# Phase 6 Google Sheets & Gmail Drafts OAuth 2.0 SDKs
+google-api-python-client==2.204.1
+google-auth==2.63.7
+google-auth-oauthlib==1.6.0

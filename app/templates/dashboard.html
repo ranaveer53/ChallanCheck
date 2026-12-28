@@ -6,7 +6,13 @@
     <h1>GRN Reconciliation Dashboard</h1>
     <p class="muted">Active model: <code>{{ active_model or 'not set' }}</code> &middot; {{ po_count }} Purchase Order(s) loaded.</p>
   </div>
-  <a href="/upload" class="btn btn-primary">+ Upload Challan</a>
+  <div class="actions">
+    <form method="post" action="/pos/sync" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <button type="submit" class="btn btn-secondary">Sync POs from Sheets</button>
+    </form>
+    <a href="/upload" class="btn btn-primary">+ Upload Challan</a>
+  </div>
 </div>
 
 <section class="stat-grid">

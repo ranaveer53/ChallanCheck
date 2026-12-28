@@ -195,6 +195,38 @@ A simple running journal so I can explain every decision in an interview.
 3. **How do you prevent double-counting a PO quantity if a user double-clicks "Approve GRN" or uploads the same challan twice?**
    *Answer:* Two guards: duplicate detection checks both SHA-256 file hash and normalized `(vendor, challan_no)` against prior non-disputed/approved submissions (flagging `DUPLICATE_CHALLAN`), and the approve handler refuses to re-approve any submission already in `APPROVED` status while updating PO received quantities inside the same database transaction.
 
+---
+
+## Phase 6 — Google Sheets & Gmail Drafts OAuth 2.0 Integration
+
+### What we built
+- `requirements.txt` — pinned `google-api-python-client==2.204.1`, `google-auth==2.63.7`, and `google-auth-oauthlib==1.6.0` (verified Python 3.10-compatible).
+- `app/config.py` — added Google OAuth file/env paths (`GOOGLE_CLIENT_SECRETS_FILE`, `GOOGLE_TOKEN_FILE`, `GOOGLE_TOKEN_JSON` for Render), spreadsheet ID, and tab names (`PO Tracker`, `GRN Log`, `Exceptions`).
+- `app/db.py` — added Phase 6 sync/idempotency columns (`vendor_email`, `sheets_synced_at`, `sheets_sync_error`, `gmail_draft_id`, `gmail_draft_error`) plus `_ensure_phase6_columns()` so existing local SQLite DBs migrate cleanly without data loss.
+- `app/services/google_auth.py` — smallest working OAuth scopes (`spreadsheets`, `gmail.compose`), token load/refresh, `python -m app.services.google_auth --login` helper, and `call_with_retry()` exponential backoff for transient `429` / `5xx` / timeout errors (non-retryable errors fail fast).
+- `app/services/sheets_sync.py` — parses `PO Tracker` rows (with optional `unit_conversions` JSON) and upserts POs into the DB; writes `GRN Log` and `Exceptions` idempotently by checking column-A `idem_key` values before appending so retries never duplicate rows.
+- `app/services/gmail_drafts.py` — creates factual plain-text vendor dispute **drafts only** (`users.drafts.create`). If `gmail_draft_id` already exists on the submission, returns it immediately without calling Gmail again.
+- `app/main.py`, `dashboard.html`, `review.html` — added **Sync POs from Sheets** (`POST /pos/sync`), optional `vendor_email` field on disputes, post-commit Sheets/Gmail sync on human **Approve GRN** / **Draft Vendor Dispute**, and **Retry Sheets / Draft Sync** (`POST /submissions/{id}/retry-sync`). Transient Google outages never roll back the local DB decision.
+- `tests/test_google_integrations.py` — 6 offline tests including minimal-scope assertion, retry backoff check, PO parsing, Sheets & Gmail idempotency, end-to-end mocked web flow, and an **AST + substring static safety test** verifying zero `.send()` calls exist anywhere in `app/` (`41 passed in 7.62s`).
+
+### Why we did it this way
+- **Honest scope disclosure:** Google does **not** offer a drafts-only Gmail scope — `gmail.compose` is the narrowest scope that allows `users.drafts.create`, even though Google's consent label mentions sending. We compensate with a strict code policy plus an automated AST test that fails CI if any `.send()` call is ever introduced.
+- **OAuth Testing-mode limit:** While an app stays in Testing mode in Google Cloud Console, refresh tokens expire every **7 days** and only allowlisted Test users (up to 100) can authorize. Our `RefreshError` handler catches expiry cleanly and prints the exact re-login command.
+- **Commit locally first, then sync externally:** If Google Sheets returns a `503` when the storekeeper clicks **Approve GRN**, we don't lose the decision — the DB keeps `APPROVED`, records `sheets_sync_error`, and lets them click **Retry Sheets / Draft Sync** idempotently.
+
+### Alternatives considered
+1. **Using a Google Sheets Service Account instead of OAuth 2.0:** Works well for Sheets alone, but personal Gmail Drafts require OAuth 2.0 user consent anyway — using one minimal OAuth token covers both Sheets and Gmail cleanly.
+2. **Adding `gmail.readonly` for inbox attachment polling right now:** Kept out of default scopes to honor least-privilege (`AGENTS.md` §5 & §9); web upload already works and keeps permissions minimal.
+3. **Blindly retrying `values.append` without an idempotency key:** Could duplicate rows if a network timeout happened *after* Google actually appended the row. Checking column-A `idem_key` values before appending guarantees at-most-once rows.
+
+### 3 likely interview questions (with answers)
+1. **Why does your Gmail integration still request `gmail.compose` if it never sends emails?**
+   *Answer:* Google's Gmail API does not expose a drafts-only scope — `https://www.googleapis.com/auth/gmail.compose` is the smallest scope permitting `users.drafts.create`. To guarantee safety despite the broader scope label, the code contains zero send calls and an AST-based pytest check (`test_no_gmail_send_calls_anywhere_in_app`) fails if `.send()` ever appears in `app/`.
+2. **How do you guarantee a retry doesn't create duplicate rows in Google Sheets or duplicate Gmail drafts?**
+   *Answer:* Each `GRN Log` / `Exceptions` row carries a deterministic `idem_key` in column A (e.g. `SUB-7-GRN`); before appending, the sync checks existing keys in `A:A` and skips duplicates. For Gmail, we persist `gmail_draft_id` on `ChallanSubmission` and short-circuit immediately if it's already set.
+3. **What operational gotcha do you need to plan for with Google OAuth in Testing mode?**
+   *Answer:* Refresh tokens expire every 7 days and only up to 100 listed test users can authorize. We document that clearly, catch `RefreshError` with an actionable error message, and note that moving to long-running production requires publishing the OAuth consent screen (and Google verification for sensitive scopes like `gmail.compose`).
+
 
 
 
